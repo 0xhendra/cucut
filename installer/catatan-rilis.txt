@@ -6,3 +6,4 @@
 - Impor dan simpan subtitle SRT/TXT, lirik otomatis, buang kata pengisi, dan cari ucapan.
 - Ekspor sampai 8K, MP4 atau MOV, suara saja, subtitle saja, serta tombol bagikan ke media sosial.
 - Ubah format file dan perkecil video sampai ukuran yang diinginkan.
+- Kode sumber FFmpeg (GPL) yang dipakai CanCut: https://github.com/thumanggors/cancut/releases/tag/sumber-ffmpeg-n8.1.4-9.1
