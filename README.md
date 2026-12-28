@@ -1,61 +1,76 @@
+<div align="center">
+
+<img src="assets/logo.png" width="96" alt="Logo CanCut">
+
 # CanCut
 
-Editor video Windows dan Android berbahasa Indonesia, ditulis dengan Rust.
+**Editor video gratis dan open source untuk Windows dan Android, berbahasa Indonesia. Ekspor tanpa watermark, tanpa wajib punya akun.**
 
-- Menjalankan: `cargo run --release`, atau pasang `dist/CanCut-Setup-0.5.0.exe`.
-- HP Android 10 ke atas (arm64): pasang `dist/CanCut-0.5.0.apk`.
-- Baris perintah: `cancut --help`.
-- Tata letak: panel bahan di kiri (Media, Audio, Teks, Stiker, Efek, Transisi, Subtitle, Filter, Penyesuaian, Agent AI), pemutar di tengah, pengaturan klip di kanan, timeline di bawah. Di HP (`src/ui/ponsel.rs`): pemutar di atas, timeline dengan garis putar diam di tengah, dan deretan alat di dasar layar yang berganti menjadi alat klip saat sebuah klip dipilih.
-- Rasio: proyek baru mengikuti ukuran klip pertama ("Asli") sampai rasio lain dipilih.
-- Musik (72 lagu) dan efek suara (71) dibuat dari rumus di `src/musik.rs`, jadi bebas dipakai. "Cari daring" memakai Openverse; lisensi tiap hasil ditampilkan dan dicatat untuk kredit. "Hak cipta" membaca lisensi dan keterangan di dalam file, bukan mencocokkan sidik suara dengan basis data label musik.
-- Berbagi: di HP langsung membuka aplikasinya dengan video itu; di Windows membuka halaman unggah layanan dan menyalin lokasi videonya. CanCut tidak masuk ke akun media sosial siapa pun.
-- Logo: `assets/logo-asli.png` dari pemilik proyek; `logo.png` dan `cancut.ico` dibuat darinya.
-- Beranda (`src/ui/awal.rs`, `src/ui/home.rs`): di Windows ada menu samping, spanduk Buat proyek, kotak Agent AI, kartu alat, dan proyek (kisi atau daftar); di HP ada Video baru, Edit foto, proyek terakhir, kisi alat, dan menu bawah (Edit, Proyek, Lab AI, Cloud, Saya). Kartu alat meminta video, menyusunnya di timeline, lalu membuka panel alat itu. Semua gambar latarnya dibuat dari kode.
-- Belum tersedia: kerja bersama dalam satu ruang tim, pustaka templat online, avatar AI, serta pembuatan gambar atau video dengan AI.
-- Tes tiap tahap: `cargo test --test tahap1_editor` (juga `tahap2_ekspor`, `tahap3_agent`, `tahap4_pro`, `tahap5_lanjutan`, `tahap6_pustaka`, `tahap7_pembaruan`, `tahap8_akun_cloud`, `tahap9_wajah`, `tahap10_fitur`, `ui`).
-  `python tests/pisah.py NAMA` menjalankan tiap tes di proses sendiri. Semua media uji dibuat sendiri saat tes berjalan.
-- APK: `python android/buat.py`. `--uji` membuat versi emulator x86_64 di `target/hp/uji/`, dan `python android/uji_mesin.py` menjalankan tes mesin editor di emulator itu.
-- Installer: `python installer/buat.py FOLDER_NSIS`, lalu `python installer/uji.py INSTALLER PROYEK` untuk mencoba pasang dan uninstall.
-- Pustaka: 120 efek, 118 filter, 106 transisi, 52 gaya caption, dan lebih dari 200 contoh teks. Semuanya dibuat sendiri di `src/efek.wgsl`, `src/scene.rs`, `src/look.rs`, `src/ui/cards.rs`, dan `src/ui/gaya.rs`; bukan salinan aset aplikasi lain.
-- Contoh di kartu efek, filter, transisi, dan animasi: pohon yang bergoyang, digambar dari kode (`src/ui/pohon.rs`) lalu diberi efek aslinya oleh compositor yang sama dengan pratinjau. Kartu berhenti bergerak saat video diputar, diekspor, atau direkam, dan bisa dimatikan di Pengaturan.
-- Lisensi: `LISENSI.md`, dibuat ulang dengan `python alat/lisensi.py`.
+[![Rilis](https://img.shields.io/github/v/release/thumanggors/cancut?label=rilis)](https://github.com/thumanggors/cancut/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/thumanggors/cancut/rilis.yml?branch=main&label=build)](https://github.com/thumanggors/cancut/actions/workflows/rilis.yml)
+[![Lisensi MIT](https://img.shields.io/github/license/thumanggors/cancut?label=lisensi)](LICENSE)
 
-## Akun Google dan cloud
+[**Unduh untuk Windows dan Android**](https://github.com/thumanggors/cancut/releases/latest) · [English](README.en.md)
 
-CanCut Windows dan CanCut HP tidak saling terhubung. Proyeknya bertemu lewat akun Google yang sama:
+<img src="docs/gambar/demo-filter.gif" width="860" alt="Mengganti filter di CanCut saat video sedang diputar">
 
-- Tanpa akun, semua fitur edit tetap bisa dipakai. Tidak ada yang diunggah sebelum pengguna menekan tombol unggah atau menyalakan "Unggah otomatis setiap proyek ditutup".
-- Proyek dan medianya disimpan di folder tersembunyi CanCut di Google Drive pengguna sendiri dan memakai kuota Drive itu. CanCut tidak bisa membaca file Drive lainnya.
-- Bila proyek yang sama diubah di dua perangkat, CanCut bertanya sebelum menimpa cloud, dan unduhannya menjadi salinan.
-- Keluar hanya berlaku di perangkat itu. Untuk mencabut izin di semua perangkat, buka halaman koneksi pihak ketiga di akun Google.
+</div>
 
-Login harus diaktifkan sekali oleh pemilik CanCut:
+Ya, namanya memang cancut. Logonya juga.
 
-1. Buka https://console.cloud.google.com, buat proyek, lalu aktifkan Google Drive API.
-2. Di Google Auth Platform isi nama aplikasi dan email, pilih pengguna External, tambahkan scope `drive.appdata`, lalu tekan Publish app. Selama statusnya Testing, login berakhir tiap 7 hari dan hanya untuk pengguna uji.
-3. Di Clients buat dua client: "Desktop app" untuk Windows, dan "TVs and Limited Input devices" untuk HP. Simpan Client ID dan client secret keduanya. Keduanya harus di proyek Google Cloud yang sama supaya folder cloudnya sama.
-4. Tulis keempat nilainya di `assets/google.txt`, lalu buat ulang APK dan installer. Untuk mencobanya tanpa membuat ulang, pilih file JSON masing-masing client di dialog Masuk.
+## Kenapa CanCut
 
-HP memakai kode di google.com/device, karena Google tidak menerima cara login browser biasa dari aplikasi Android di luar Google Play Services.
+- **File Anda tetap di perangkat.** Subtitle otomatis, hapus latar, dan bingkai otomatis diproses di komputer atau HP Anda sendiri.
+- **Tidak ada watermark dan tidak wajib masuk.** Semua fitur edit bisa dipakai tanpa akun.
+- **AI pilihan Anda sendiri.** Agent AI bisa memakai Claude, OpenAI, Gemini, OpenRouter, atau server lokal. Anda menentukan data apa yang boleh dikirim.
+- **Kodenya terbuka.** Ditulis dengan Rust, dan satu basis kode dipakai untuk Windows dan Android.
 
-## Pembaruan otomatis
+## Isinya
 
-Setiap push ke GitHub menjadi versi baru untuk semua pengguna. `.github/workflows/rilis.yml` membuat installer Windows dan APK, menandatanganinya, lalu menerbitkannya di tab Releases. CanCut yang terpasang mengecek rilis terbaru saat dibuka dan tiap 6 jam, lalu mengunduhnya sendiri:
+<img src="docs/gambar/pustaka.png" alt="Panel efek, transisi, filter, dan gaya subtitle">
 
-- Windows: tombol "Versi X siap" muncul. Bila tidak ditekan, versi baru dipasang saat CanCut ditutup.
-- HP: CanCut menawarkan pemasangan. Pertama kali Android meminta izin; di Android 12 ke atas pembaruan berikutnya cukup ditekan "Pasang".
-- File yang tanda tangannya tidak cocok ditolak.
+| | |
+|---|---|
+| **Pustaka** | 120 efek, 118 filter, 106 transisi, 52 gaya caption |
+| **Suara** | 72 musik dan 71 efek suara yang dibuat dari kode, rekam suara, teks jadi suara |
+| **Subtitle** | Otomatis dari ucapan, impor dan simpan SRT, edit video lewat teks |
+| **Gambar** | Hapus latar, retouch wajah, lacak objek, kurva kecepatan, keyframe |
+| **Ekspor** | 480p sampai 8K, MP4 atau MOV, H.264 atau HEVC |
 
-Cara memakainya:
+<table>
+<tr>
+<td width="74%"><img src="docs/gambar/beranda-windows.png" alt="Beranda CanCut di Windows"></td>
+<td width="26%"><img src="docs/gambar/lab-ai-android.png" alt="Lab AI di CanCut Android"></td>
+</tr>
+</table>
 
-1. Jalankan `Kirim ke GitHub.cmd` (klik dua kali). Pertama kali ia meminta masuk ke GitHub, membuat proyek **publik**, memasang kunci rilis sebagai GitHub Secrets, dan mengunggah bahan besar dari `vendor/` sebagai rilis tersendiri. `python alat/github.py --periksa` menampilkan file yang akan dikirim tanpa mengirim apa pun.
-2. Sesudah itu, setiap kali ada perubahan, jalankan lagi file yang sama atau push seperti biasa ke cabang `main`. Folder ini (`app/`) harus menjadi akar proyek GitHub-nya.
-3. Bagikan `https://github.com/NAMA/PROYEK/releases/latest` ke pengguna. Pemasangan pertama harus dari sana, karena alamat pembaruan ditanam saat GitHub membuatnya. CanCut lama tanpa alamat bisa diisi di Pengaturan > Pembaruan.
+## Mulai dalam 60 detik
 
-Nomor versinya `<mayor>.<minor>` dari `Cargo.toml` ditambah nomor urut push. Teks "yang baru" diambil dari `installer/catatan-rilis.txt`. Bila `assets/google.txt` sudah diisi, kirimlah lewat `Kirim ke GitHub.cmd`: isinya dijadikan GitHub Secret dan tidak ikut ke kode publik.
+1. Unduh dari [halaman rilis](https://github.com/thumanggors/cancut/releases/latest): file `.exe` untuk Windows, atau `.apk` untuk HP Android 10 ke atas (arm64).
+2. Pasang, buka, lalu tekan **Buat proyek** (di HP: **Video baru**).
+3. Masukkan video, potong di timeline, lalu tekan **Ekspor**.
 
-Tanpa GitHub: tulis alamat folder web `https://` di `assets/pembaruan.txt`, naikkan `version`, jalankan `android/buat.py` dan `installer/buat.py`, lalu unggah installer, APK, `pembaruan.json`, dan `pembaruan-android.json` dari `dist/` bersama-sama.
+Installer Windows belum memakai sertifikat penerbit, jadi SmartScreen bisa menampilkan peringatan. Android akan meminta izin memasang aplikasi dari luar Play Store. Subtitle otomatis mengunduh model suara saat pertama kali dipakai.
 
-Folder `rahasia/` berisi kunci tanda tangan: `kunci-rilis.txt` untuk daftar versi, `android.p12` dan `android-sandi.txt` untuk APK. Simpan cadangan ketiganya di tempat aman dan jangan pernah dibagikan atau diunggah: tanpa kunci itu, CanCut yang sudah terpasang tidak bisa diperbarui lagi.
+## Yang belum ada
 
-FFmpeg, whisper.cpp, model pemisah latar dan wajah, dan huruf emoji Android ada di `vendor/`. Untuk Android ketiganya disiapkan ulang dengan `alat/ffmpeg_android.py`, `alat/whisper_android.py`, dan `alat/emoji_android.py`. FFmpeg yang dipakai berlisensi GPL dan dijalankan sebagai program terpisah.
+- Versi macOS, Linux, dan iOS.
+- Tampilan dalam bahasa selain Indonesia.
+- Login Google dan sinkronisasi cloud belum aktif di rilis resmi.
+- Kerja tim dalam satu proyek, pustaka templat online, dan pembuatan gambar atau video dengan AI.
+
+## Cara kerjanya
+
+Antarmukanya memakai [egui](https://github.com/emilk/egui). Efek, filter, dan transisi digambar GPU lewat wgpu, dengan compositor yang sama untuk pratinjau dan ekspor. FFmpeg membaca dan menulis video sebagai program terpisah, dan whisper.cpp mengubah ucapan menjadi teks.
+
+Rincian kode, tes, dan cara membuat rilis ada di [catatan pengembangan](docs/PENGEMBANGAN.md).
+
+## Ikut membantu
+
+Laporan bug, ide, dan pull request diterima. Mulai dari [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Lisensi
+
+Kode CanCut berlisensi [MIT](LICENSE), © 2026 Vexana Digital. Komponen lain memakai lisensinya masing-masing, termasuk FFmpeg (GPL); daftarnya ada di [LISENSI.md](LISENSI.md).
+
+CanCut adalah proyek independen dan tidak terkait dengan CapCut atau ByteDance.
