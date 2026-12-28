@@ -167,7 +167,7 @@ def kirim(gh, repo, pesan):
         jalan("git", "commit", "-q", "-m", pesan)
     gh_ = Path(gh).as_posix()
     print("Mengirim kode…")
-    jalan("git", "-c", "credential.helper=", "-c", f"credential.helper=!'{gh_}' auth git-credential", "push", "-u", "origin", cabang(), tampil=True)
+    jalan("git", "-c", "credential.helper=", "-c", f"credential.helper=!'{gh_}' auth git-credential", "-c", "http.postBuffer=52428800", "push", "-u", "origin", cabang(), tampil=True)
 
 
 if __name__ == "__main__":
