@@ -45,6 +45,6 @@ macOS, Linux and iOS builds, other interface languages, Google sign-in and cloud
 
 ## License
 
-CanCut's code is [MIT](LICENSE), © 2026 Vexana Digital. Bundled components keep their own licenses, including FFmpeg (GPL); see [LISENSI.md](LISENSI.md).
+CanCut's code is licensed under [GPL-3.0](LICENSE), © 2026 Vexana Digital. Versions up to and including 0.5.2 were released under MIT. Bundled components keep their own licenses, including FFmpeg (GPL); see [LISENSI.md](LISENSI.md).
 
 CanCut is an independent project and is not affiliated with CapCut or ByteDance.

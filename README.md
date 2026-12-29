@@ -8,7 +8,7 @@
 
 [![Rilis](https://img.shields.io/github/v/release/thumanggors/cancut?label=rilis)](https://github.com/thumanggors/cancut/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/thumanggors/cancut/rilis.yml?branch=main&label=build)](https://github.com/thumanggors/cancut/actions/workflows/rilis.yml)
-[![Lisensi MIT](https://img.shields.io/github/license/thumanggors/cancut?label=lisensi)](LICENSE)
+[![Lisensi GPL-3.0](https://img.shields.io/github/license/thumanggors/cancut?label=lisensi)](LICENSE)
 
 [**Unduh untuk Windows dan Android**](https://github.com/thumanggors/cancut/releases/latest) · [English](README.en.md)
 
@@ -71,6 +71,6 @@ Laporan bug, ide, dan pull request diterima. Mulai dari [CONTRIBUTING.md](CONTRI
 
 ## Lisensi
 
-Kode CanCut berlisensi [MIT](LICENSE), © 2026 Vexana Digital. Komponen lain memakai lisensinya masing-masing, termasuk FFmpeg (GPL); daftarnya ada di [LISENSI.md](LISENSI.md).
+Kode CanCut berlisensi [GPL-3.0](LICENSE), © 2026 Vexana Digital. Anda boleh memakai, mengubah, dan membagikannya; versi ubahan yang dibagikan harus tetap open source dengan lisensi yang sama. Versi 0.5.2 dan sebelumnya dirilis dengan lisensi MIT. Komponen lain memakai lisensinya masing-masing, termasuk FFmpeg (GPL); daftarnya ada di [LISENSI.md](LISENSI.md).
 
 CanCut adalah proyek independen dan tidak terkait dengan CapCut atau ByteDance.
