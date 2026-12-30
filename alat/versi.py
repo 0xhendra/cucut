@@ -15,7 +15,7 @@ match sys.argv[1:]:
     case ["pasang", v, url] if re.fullmatch(r"\d+\.\d+\.\d+", v) and url.startswith("https://"):
         toml.write_text(pola.sub(f'version = "{v}"', teks, count=1), encoding="utf8", newline="\n")
         kunci = root / "Cargo.lock"
-        t, n = re.subn(r'(name = "cancut"\nversion = ")[^"]+', rf"\g<1>{v}", kunci.read_text(encoding="utf8"))
+        t, n = re.subn(r'(name = "cucut"\nversion = ")[^"]+', rf"\g<1>{v}", kunci.read_text(encoding="utf8"))
         assert n == 1, "Cargo.lock tidak dikenal"
         kunci.write_text(t, encoding="utf8", newline="\n")
         (root / "assets/pembaruan.txt").write_text(url + "\n", encoding="utf8", newline="\n")

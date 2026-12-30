@@ -3,10 +3,10 @@
 mod common;
 #[path = "common/google.rs"]
 mod google;
-use cancut::akun::{Account, Client, Server};
-use cancut::commands::Command;
-use cancut::model::*;
-use cancut::ui::{App, Options};
+use cucut::akun::{Account, Client, Server};
+use cucut::commands::Command;
+use cucut::model::*;
+use cucut::ui::{App, Options};
 use common::*;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
@@ -284,7 +284,7 @@ fn ekspor_dari_dialog() {
     click(&mut h, &format!("{} Ekspor", ic::EXPORT));
     shot(&mut h, "15-ekspor");
     click(&mut h, "720p");
-    assert_eq!(h.state().export.kbps, cancut::export::recommended_kbps(720, 30, cancut::export::Codec::H264));
+    assert_eq!(h.state().export.kbps, cucut::export::recommended_kbps(720, 30, cucut::export::Codec::H264));
     let out = h.state().export.path.clone();
     click(&mut h, "Mulai ekspor");
     until(&mut h, "ekspor selesai", |h| !h.state().export.running());
@@ -305,8 +305,8 @@ fn pulih_setelah_crash() {
     let id = h.state().p.id.clone();
     let rev = h.state().p.clone();
     // Tunggu simpan otomatis, lalu buang program tanpa penutupan normal.
-    let f = cancut::store::project_path(&d.join("data"), &id);
-    until(&mut h, "simpan otomatis", |_| cancut::store::load_file(&f).is_ok_and(|p| p.clips().count() == 1));
+    let f = cucut::store::project_path(&d.join("data"), &id);
+    until(&mut h, "simpan otomatis", |_| cucut::store::load_file(&f).is_ok_and(|p| p.clips().count() == 1));
     drop(h);
     // Penanda sesi milik proses yang masih hidup tidak dianggap crash; tirukan proses mati.
     let mark: Vec<_> = walk(&d.join("data")).into_iter().filter(|p| p.to_string_lossy().contains("sessions")).collect();
@@ -378,7 +378,7 @@ fn panel_agent_sampai_selesai() {
     assert_eq!(h.state().p.clips().count(), 0);
     shot(&mut h, "20-agent-rencana");
     click(&mut h, "Setujui dan kerjakan");
-    until(&mut h, "agent selesai", |h| matches!(h.state().agent.phase(), cancut::agent::Phase::Done(_) | cancut::agent::Phase::Failed(_)));
+    until(&mut h, "agent selesai", |h| matches!(h.state().agent.phase(), cucut::agent::Phase::Done(_) | cucut::agent::Phase::Failed(_)));
     assert_eq!(h.state().p.clips().count(), 2);
     shot(&mut h, "21-agent-selesai");
     click_part(&mut h, "Urungkan semua hasil agent");
@@ -434,7 +434,7 @@ fn lacak_pipet_dan_subtitle_lewat_layar() {
     click(&mut h, "Tab Subtitle");
     click(&mut h, "Buat subtitle untuk 1 klip terpilih");
     until(&mut h, "subtitle", |h| h.state().p.clips().any(|c| c.text().is_some_and(|t| t.subtitle)));
-    let all = cancut::ui::srt(&h.state().p).to_lowercase();
+    let all = cucut::ui::srt(&h.state().p).to_lowercase();
     assert!(all.contains("hello world") && all.contains("video editing test"), "{all}");
     let s = h.state().p.clips().find(|c| c.text().is_some_and(|t| t.subtitle)).unwrap().start;
     h.state_mut().seek(s + ticks(0.2));
@@ -657,7 +657,7 @@ fn subtitle_gaya_terjemah_suara_dan_edit_teks() {
         s.models.insert("local".into(), "model-uji".into());
     }
     project_with(&mut h, &[speech_wav()]);
-    let items = [(0.2, 1.4, "Hello world."), (1.8, 3.4, "This is a video editing test.")].map(|(start, end, t)| cancut::commands::SubtitleItem { start, end, text: t.into() });
+    let items = [(0.2, 1.4, "Hello world."), (1.8, 3.4, "This is a video editing test.")].map(|(start, end, t)| cucut::commands::SubtitleItem { start, end, text: t.into() });
     h.state_mut().run(Command::AddSubtitles { items: items.to_vec(), style: Default::default() });
     let texts = |h: &H| {
         let mut v: Vec<_> = h.state().p.clips().filter(|c| c.text().is_some_and(|t| t.subtitle)).map(|c| (c.start, c.text().unwrap().text.clone())).collect();
@@ -712,9 +712,9 @@ fn subtitle_gaya_terjemah_suara_dan_edit_teks() {
 fn rekaman_disimpan_dengan_benar() {
     // Tanpa menyalakan mikrofon: sampel mono 44,1 kHz buatan.
     let v: Vec<f32> = (0..44_100 * 2).map(|i| (i as f32 * 440.0 * std::f32::consts::TAU / 44_100.0).sin() * 0.3).collect();
-    let m = cancut::record::save(&dir("rekaman"), &v, 44_100, 1).unwrap();
+    let m = cucut::record::save(&dir("rekaman"), &v, 44_100, 1).unwrap();
     assert!((secs(m.duration) - 2.0).abs() < 0.03 && m.kind == MediaKind::Audio);
-    assert!(cancut::record::save(&dir("rekaman"), &v[..100], 44_100, 1).is_err());
+    assert!(cucut::record::save(&dir("rekaman"), &v[..100], 44_100, 1).is_err());
 }
 
 #[test]
@@ -837,7 +837,7 @@ fn contoh_efek_memakai_pohon_yang_bergerak() {
 fn pembaruan_ditawarkan_dan_bisa_ditunda() {
     let d = fresh("pembaruan");
     let data = vec![9u8; 50_000];
-    let r = cancut::update::Release { version: "9.8.7".into(), file: "CanCut-Setup-9.8.7.exe".into(), size: data.len() as u64, sha256: cancut::update::hex(&<sha2::Sha256 as sha2::Digest>::digest(&data)), notes: "- Efek baru\n- Perbaikan".into() };
+    let r = cucut::update::Release { version: "9.8.7".into(), file: "Cucut-Setup-9.8.7.exe".into(), size: data.len() as u64, sha256: cucut::update::hex(&<sha2::Sha256 as sha2::Digest>::digest(&data)), notes: "- Efek baru\n- Perbaikan".into() };
     let src = d.join("rilis");
     std::fs::create_dir_all(&src).unwrap();
     std::fs::create_dir_all(d.join("data")).unwrap();
@@ -861,12 +861,12 @@ fn pembaruan_ditawarkan_dan_bisa_ditunda() {
     click_part(&mut h, "Pengaturan");
     until(&mut h, "galat pembaruan", |h| h.query_by_label_contains("tidak bisa dibaca").is_some());
     shot(&mut h, "71-pembaruan-gagal");
-    std::fs::write(src.join("pembaruan.json"), cancut::update::sign(&kunci().0, &r).unwrap()).unwrap();
+    std::fs::write(src.join("pembaruan.json"), cucut::update::sign(&kunci().0, &r).unwrap()).unwrap();
     click(&mut h, "Cek sekarang");
     until(&mut h, "unduhan", |h| h.query_by_label_contains("sudah diunduh").is_some());
     assert_eq!(std::fs::read(d.join("cache/pembaruan").join(&r.file)).unwrap(), data);
     click(&mut h, "Lihat");
-    assert!(h.query_by_label_contains("CanCut 9.8.7 siap dipasang").is_some());
+    assert!(h.query_by_label_contains("Cucut 9.8.7 siap dipasang").is_some());
     shot(&mut h, "72-pembaruan-siap");
     click(&mut h, "Nanti");
     assert!(h.query_by_label_contains("siap dipasang").is_none());
@@ -975,7 +975,7 @@ fn akun_google_dan_cloud() {
     shot(&mut h, "81-beranda-sampul");
     // Mengunggah tanpa akun membuka dialog masuk.
     click(&mut h, "Unggah ke cloud");
-    assert!(h.query_by_label("Masuk ke CanCut").is_some());
+    assert!(h.query_by_label("Masuk ke Cucut").is_some());
     shot(&mut h, "82-masuk");
     assert_eq!(g.lock().requests.len(), 0, "tidak ada yang dikirim sebelum pengguna masuk");
     click(&mut h, "Lanjutkan dengan Google");
@@ -1047,7 +1047,7 @@ fn beranda_sampah_dan_penyiapan_google() {
     for (i, n) in ["Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan"].iter().enumerate() {
         let p = Project::new(&format!("1{i}-a-0"), n);
         std::fs::create_dir_all(d.join("data/projects")).unwrap();
-        std::fs::write(cancut::store::project_path(&d.join("data"), &p.id), serde_json::to_vec(&p).unwrap()).unwrap();
+        std::fs::write(cucut::store::project_path(&d.join("data"), &p.id), serde_json::to_vec(&p).unwrap()).unwrap();
     }
     let mut h = start(&d);
     shot(&mut h, "91-beranda-isi");
@@ -1085,7 +1085,7 @@ fn beranda_sampah_dan_penyiapan_google() {
     click(&mut h, "Kosongkan sampah");
     click(&mut h, "Hapus permanen");
     assert!(std::fs::read_dir(d.join("data/terhapus")).unwrap().next().is_none());
-    // Login Google belum disiapkan pemilik CanCut: langkahnya ditampilkan, bukan galat.
+    // Login Google belum disiapkan pemilik Cucut: langkahnya ditampilkan, bukan galat.
     click(&mut h, "Masuk ke akun");
     assert!(h.query_by_label("Login Google belum diaktifkan").is_some() && h.query_by_label("Lanjutkan dengan Google").is_none());
     shot(&mut h, "93-penyiapan");
@@ -1104,7 +1104,7 @@ fn beranda_sampah_dan_penyiapan_google() {
 /// Kartu di tampilan awal: file yang dipilih langsung tersusun dan panel alatnya terbuka.
 #[test]
 fn tampilan_awal_dan_alatnya() {
-    use cancut::ui::Start;
+    use cucut::ui::Start;
     let d = fresh("awal");
     let v = sync_clip(640, 360, 30, 6);
     let img = dir("media").join("uji-foto-tegak.png");
@@ -1317,7 +1317,7 @@ fn panel_baru_dan_ekspor_suara() {
     std::fs::write(&f, "1\n00:00:00,500 --> 00:00:01,500\nHalo semuanya\n\n2\n00:00:02,000 --> 00:00:03,000\nselamat datang\n").unwrap();
     h.state_mut().use_captions(f);
     h.run_steps(3);
-    assert_eq!(cancut::takarir::count(&h.state().p), 2);
+    assert_eq!(cucut::takarir::count(&h.state().p), 2);
     click(&mut h, "Tab Subtitle");
     for (i, b) in ["Daftar", "Lirik", "Rapikan ucapan", "Cari"].iter().enumerate() {
         click(&mut h, &format!("Bagian {b}"));

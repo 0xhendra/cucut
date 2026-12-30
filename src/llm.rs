@@ -76,7 +76,7 @@ impl Provider {
     fn base(self, local: &str) -> String {
         // Hanya di versi uji: di versi rilis, kunci tidak boleh bisa dibelokkan ke alamat lain.
         if cfg!(debug_assertions)
-            && let Ok(u) = std::env::var(format!("CANCUT_{}_URL", self.id().to_uppercase()))
+            && let Ok(u) = std::env::var(format!("CUCUT_{}_URL", self.id().to_uppercase()))
         {
             return u;
         }
@@ -270,7 +270,7 @@ impl Client {
         Ok((t, Usage { input: v["usage"]["prompt_tokens"].as_u64().unwrap_or(0), output: v["usage"]["completion_tokens"].as_u64().unwrap_or(0) }))
     }
 
-    /// Lewat program resmi yang sudah login. CanCut tidak pernah membuka file login-nya.
+    /// Lewat program resmi yang sudah login. Cucut tidak pernah membuka file login-nya.
     fn cli(&self, system: &str, msgs: &[Message], cancel: &AtomicBool) -> Result<(String, Usage)> {
         let exe = cli_path(self.provider).ok_or_else(|| anyhow!("{} belum terpasang di komputer ini", self.provider.label()))?;
         // Folder kosong: CLI tidak punya file proyek apa pun untuk dibaca.
@@ -292,7 +292,7 @@ impl Client {
         }
         let mut prompt = format!("{system}\n\nJangan memakai alat apa pun. Jawab langsung dengan JSON.\n");
         for m in msgs {
-            prompt += &format!("\n=== {} ===\n{}\n", if m.user { "PENGGUNA/CANCUT" } else { "JAWABANMU SEBELUMNYA" }, m.text);
+            prompt += &format!("\n=== {} ===\n{}\n", if m.user { "PENGGUNA/CUCUT" } else { "JAWABANMU SEBELUMNYA" }, m.text);
         }
         let mut r = spawn(c, true, true)?;
         let mut i = r.input.take().unwrap();
@@ -346,7 +346,7 @@ fn cli_command(exe: &PathBuf) -> Command {
 pub fn cli_path(p: Provider) -> Option<PathBuf> {
     let name = if p == ClaudeCli { "claude" } else { "codex" };
     if cfg!(debug_assertions)
-        && let Ok(x) = std::env::var(format!("CANCUT_{}_EXE", name.to_uppercase()))
+        && let Ok(x) = std::env::var(format!("CUCUT_{}_EXE", name.to_uppercase()))
     {
         return Some(x.into());
     }

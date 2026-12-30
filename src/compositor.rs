@@ -27,7 +27,7 @@ pub fn fit_window(o: &mut eframe::NativeOptions) {
             let none = pollster::block_on(i.enumerate_adapters(vulkan)).is_empty();
             s.instance_descriptor.backends = if none { wgpu::Backends::GL } else { vulkan };
         }
-        s.device_descriptor = Arc::new(|a| wgpu::DeviceDescriptor { label: Some("cancut"), required_limits: limits(a.get_info().backend, &a.limits()), ..Default::default() });
+        s.device_descriptor = Arc::new(|a| wgpu::DeviceDescriptor { label: Some("cucut"), required_limits: limits(a.get_info().backend, &a.limits()), ..Default::default() });
     }
 }
 

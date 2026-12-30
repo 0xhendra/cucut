@@ -1,17 +1,17 @@
 [package]
-name = "cancut"
+name = "cucut"
 version = "0.5.0"
 edition = "2024"
-description = "CanCut - editor video desktop"
+description = "Cucut - editor video desktop"
 license = "GPL-3.0-only"
-default-run = "cancut"
+default-run = "cucut"
 
 [lib]
-name = "cancut"
+name = "cucut"
 path = "src/lib.rs"
 
 [[bin]]
-name = "cancut"
+name = "cucut"
 path = "src/main.rs"
 
 [dependencies]

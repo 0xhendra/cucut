@@ -1,11 +1,11 @@
 //! GPU lama seperti PowerVR GE8320: tanpa Vulkan, hanya OpenGL ES, tekstur paling besar 4096 piksel.
 #![cfg(windows)]
 mod common;
-use cancut::akun::{Account, Server};
-use cancut::compositor::{Compositor, limits};
-use cancut::export::Renderer;
-use cancut::model::*;
-use cancut::ui::{App, Options};
+use cucut::akun::{Account, Server};
+use cucut::compositor::{Compositor, limits};
+use cucut::export::Renderer;
+use cucut::model::*;
+use cucut::ui::{App, Options};
 use common::*;
 use eframe::egui::vec2;
 use eframe::egui_wgpu::{WgpuSetup, WgpuSetupCreateNew};

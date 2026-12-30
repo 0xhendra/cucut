@@ -1,11 +1,11 @@
 //! Fitur Pro lanjutan. Lembar contoh efek, filter, dan transisi disimpan di target/tmp/lembar/.
 mod common;
-use cancut::commands::*;
-use cancut::derive;
-use cancut::export::Renderer;
-use cancut::media::{LibServices, Library};
-use cancut::model::*;
-use cancut::sound;
+use cucut::commands::*;
+use cucut::derive;
+use cucut::export::Renderer;
+use cucut::media::{LibServices, Library};
+use cucut::model::*;
+use cucut::sound;
 use common::*;
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -199,7 +199,7 @@ fn teks_mesin_ketik_sorotan_gradasi_dan_stiker() {
 
 /// Audio campuran untuk satu proyek, `s` detik.
 fn mixed(e: &Editor, l: &Arc<Library>, s: usize) -> Vec<[f32; 2]> {
-    let m: Arc<cancut::audio::Mixer> = Default::default();
+    let m: Arc<cucut::audio::Mixer> = Default::default();
     let mut o = vec![[0f32; 2]; s * 48_000];
     m.build(e.project(), l, true).unwrap().fill(0, &mut o);
     o
@@ -322,7 +322,7 @@ fn ketukan_ducking_sinkron_dan_adegan() {
     let _ = std::fs::remove_file(l.file(&Library::key(&e.project().media[0]), "scenes.json"));
     let a = l.asset(&e.project().media[0]);
     assert!(with(&mut e, &l, json!({"cmd":"split_scenes","clip":c})).is_err());
-    cancut::analysis::scenes(&l, &a);
+    cucut::analysis::scenes(&l, &a);
     while a.scenes.read().unwrap().is_none() {
         assert!(l.is_running(&a, "scenes"));
         std::thread::sleep(std::time::Duration::from_millis(20));
@@ -369,10 +369,10 @@ fn balik_gerak_halus_dan_gambar_diam() {
     // Gerak halus: laju frame naik, lama tetap, dan gambar antaranya benar-benar di tengah.
     let ball = dir("media").join("bola.mp4");
     ff(&["-f", "lavfi", "-i", "color=0x202830:s=320x180:r=15:d=1.6", "-f", "lavfi", "-i", "color=white:s=24x24:r=15:d=1.6", "-filter_complex", "[0][1]overlay=x='40+120*t':y=78", "-c:v", "libx264", "-crf", "8", "-pix_fmt", "yuv420p"], &ball);
-    let bm = cancut::media::probe(&ball).unwrap();
+    let bm = cucut::media::probe(&ball).unwrap();
     let s = derive::make(&l, &out, &bm, derive::Kind::Smooth(60), (0, ticks(1.6)), &no, &|_| {}).unwrap();
     assert!((s.fps - 60.0).abs() < 0.01 && (secs(s.duration) - 1.6).abs() < 0.03, "{s:?}");
-    let raw = cancut::media::tool("ffmpeg").unwrap().args(["-v", "error", "-i", &s.path, "-f", "rawvideo", "-pix_fmt", "gray", "-"]).output().unwrap().stdout;
+    let raw = cucut::media::tool("ffmpeg").unwrap().args(["-v", "error", "-i", &s.path, "-f", "rawvideo", "-pix_fmt", "gray", "-"]).output().unwrap().stdout;
     let xs: Vec<f64> = raw
         .chunks_exact(320 * 180)
         .map(|f| {
@@ -418,9 +418,9 @@ fn bingkai_otomatis_mengikuti_objek() {
     let c = add(&mut e, m, 0.0, 0.0, 3.0);
     go(&mut e, json!({"cmd":"set_canvas","ratio":"9:16"}));
     let a = l.asset(&e.project().media[0]);
-    let path = cancut::matte::subject(&l, &a, (0, ticks(3.0)), &Default::default(), &|_| {}).unwrap();
+    let path = cucut::matte::subject(&l, &a, (0, ticks(3.0)), &Default::default(), &|_| {}).unwrap();
     let p = e.project().clone();
-    let (s, x, y) = cancut::scene::reframe(&p, p.clip(c).unwrap(), &path).unwrap();
+    let (s, x, y) = cucut::scene::reframe(&p, p.clip(c).unwrap(), &path).unwrap();
     assert!((s - 3.1605).abs() < 0.01, "{s}");
     println!("  {} titik kamera dari {} pengukuran", x.len(), path.len());
     go(&mut e, json!({"cmd":"set_clip","clip":c,"set":{"scale":s}}));
@@ -431,19 +431,19 @@ fn bingkai_otomatis_mengikuti_objek() {
     for i in 0..15 {
         let t = i as f64 * 0.2;
         let (ox, _) = ((480.0 + 250.0 * (t * 1.6).sin()) / 960.0, 0.0);
-        let q = cancut::scene::source_to_canvas(&p, p.clip(c).unwrap(), ticks(t), ox as f32, 0.5).unwrap();
+        let q = cucut::scene::source_to_canvas(&p, p.clip(c).unwrap(), ticks(t), ox as f32, 0.5).unwrap();
         assert!(q.0.abs() < 0.42, "t={t}: objek di {:.2}", q.0);
     }
 }
 
 #[test]
 fn teks_menjadi_suara_dan_terbaca_lagi() {
-    let v = cancut::tts::voices();
+    let v = cucut::tts::voices();
     println!("  suara: {:?}", v.iter().map(|v| format!("{} {}", v.language, v.name)).collect::<Vec<_>>());
     assert!(!v.is_empty());
     let d = dir("lanjut-tts");
-    let m = cancut::tts::speak(&d, "Hello world. This is a test.", &v[0].id, 1.0).unwrap();
-    let f = cancut::tts::speak(&d, "Hello world. This is a test.", &v[0].id, 2.0).unwrap();
+    let m = cucut::tts::speak(&d, "Hello world. This is a test.", &v[0].id, 1.0).unwrap();
+    let f = cucut::tts::speak(&d, "Hello world. This is a test.", &v[0].id, 2.0).unwrap();
     assert!(m.kind == MediaKind::Audio && secs(m.duration) > 1.0, "{m:?}");
     assert!(f.duration < m.duration * 8 / 10);
     let l = lib("lanjut-tts");

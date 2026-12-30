@@ -3,7 +3,7 @@ import copy, json, subprocess, sys, time
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-exe = root / "target/release/cancut.exe"
+exe = root / "target/release/cucut.exe"
 p = json.loads(Path(sys.argv[1]).read_text(encoding="utf8"))
 info = json.loads(subprocess.run([exe, "info", sys.argv[2]], capture_output=True, check=True).stdout)
 m = p["media"][0]

@@ -1,4 +1,4 @@
-; Installer CanCut per pengguna, tanpa hak administrator.
+; Installer Cucut per pengguna, tanpa hak administrator.
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
@@ -6,27 +6,27 @@ Unicode true
 !ifndef VERSI
   !define VERSI "0.5.0"
 !endif
-!define KUNCI "Software\Microsoft\Windows\CurrentVersion\Uninstall\CanCut"
+!define KUNCI "Software\Microsoft\Windows\CurrentVersion\Uninstall\Cucut"
 
-Name "CanCut"
+Name "Cucut"
 OutFile "${HASIL}"
-InstallDir "$LOCALAPPDATA\Programs\CanCut"
-InstallDirRegKey HKCU "Software\CanCut" "Folder"
+InstallDir "$LOCALAPPDATA\Programs\Cucut"
+InstallDirRegKey HKCU "Software\Cucut" "Folder"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 64
 ManifestDPIAware true
 VIProductVersion "${VERSI}.0"
-VIAddVersionKey "ProductName" "CanCut"
-VIAddVersionKey "FileDescription" "Installer CanCut"
+VIAddVersionKey "ProductName" "Cucut"
+VIAddVersionKey "FileDescription" "Installer Cucut"
 VIAddVersionKey "FileVersion" "${VERSI}"
 VIAddVersionKey "LegalCopyright" "Lisensi komponen ada di folder program"
 
-!define MUI_ICON "${AKAR}\assets\cancut.ico"
-!define MUI_UNICON "${AKAR}\assets\cancut.ico"
+!define MUI_ICON "${AKAR}\assets\cucut.ico"
+!define MUI_UNICON "${AKAR}\assets\cucut.ico"
 !define MUI_ABORTWARNING
-!define MUI_FINISHPAGE_RUN "$INSTDIR\cancut.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Buka CanCut"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\cucut.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Buka Cucut"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
@@ -36,16 +36,16 @@ VIAddVersionKey "LegalCopyright" "Lisensi komponen ada di folder program"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Indonesian"
 
-; Terisi saat dipasang oleh CanCut sendiri sebagai pembaruan.
+; Terisi saat dipasang oleh Cucut sendiri sebagai pembaruan.
 Var PERBARUI
 
 !macro CekJalan
   ; Exe yang sedang berjalan tidak bisa dibuka untuk ditulis.
-  ${If} ${FileExists} "$INSTDIR\cancut.exe"
+  ${If} ${FileExists} "$INSTDIR\cucut.exe"
     ClearErrors
-    FileOpen $0 "$INSTDIR\cancut.exe" a
+    FileOpen $0 "$INSTDIR\cucut.exe" a
     ${If} ${Errors}
-      MessageBox MB_OK|MB_ICONEXCLAMATION "CanCut masih terbuka. Tutup dulu, lalu coba lagi." /SD IDOK
+      MessageBox MB_OK|MB_ICONEXCLAMATION "Cucut masih terbuka. Tutup dulu, lalu coba lagi." /SD IDOK
       SetErrorLevel 3
       Quit
     ${EndIf}
@@ -53,7 +53,7 @@ Var PERBARUI
   ${EndIf}
 !macroend
 
-Section "CanCut (wajib)" UTAMA
+Section "Cucut (wajib)" UTAMA
   SectionIn RO
   !insertmacro CekJalan
   SetOutPath "$INSTDIR"
@@ -70,17 +70,17 @@ Section "CanCut (wajib)" UTAMA
   File "${AKAR}\vendor\models\yunet.onnx"
   File "${AKAR}\vendor\models\wajah.onnx"
   ; Versi 0.3 menyertakan aplikasi HP; sekarang HP memasang dan memperbarui dirinya sendiri.
-  Delete "$INSTDIR\android\CanCut-*.apk"
+  Delete "$INSTDIR\android\Cucut-*.apk"
   Delete "$INSTDIR\android\pembaruan-android.json"
   RMDir "$INSTDIR\android"
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\CanCut.lnk" "$INSTDIR\cancut.exe"
-  WriteRegStr HKCU "Software\CanCut" "Folder" "$INSTDIR"
-  WriteRegStr HKCU "${KUNCI}" "DisplayName" "CanCut"
+  CreateShortcut "$SMPROGRAMS\Cucut.lnk" "$INSTDIR\cucut.exe"
+  WriteRegStr HKCU "Software\Cucut" "Folder" "$INSTDIR"
+  WriteRegStr HKCU "${KUNCI}" "DisplayName" "Cucut"
   WriteRegStr HKCU "${KUNCI}" "DisplayVersion" "${VERSI}"
-  WriteRegStr HKCU "${KUNCI}" "Publisher" "CanCut"
-  WriteRegStr HKCU "${KUNCI}" "DisplayIcon" "$INSTDIR\cancut.exe"
+  WriteRegStr HKCU "${KUNCI}" "Publisher" "Cucut"
+  WriteRegStr HKCU "${KUNCI}" "DisplayIcon" "$INSTDIR\cucut.exe"
   WriteRegStr HKCU "${KUNCI}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${KUNCI}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegStr HKCU "${KUNCI}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
@@ -91,7 +91,7 @@ Section "CanCut (wajib)" UTAMA
 SectionEnd
 
 Section "Ikon di desktop" DESKTOP
-  CreateShortcut "$DESKTOP\CanCut.lnk" "$INSTDIR\cancut.exe"
+  CreateShortcut "$DESKTOP\Cucut.lnk" "$INSTDIR\cucut.exe"
 SectionEnd
 
 Function .onInit
@@ -100,22 +100,22 @@ Function .onInit
   ${GetOptions} $0 "/PERBARUI" $1
   ${IfNot} ${Errors}
     StrCpy $PERBARUI "ya"
-    ; Dipasang karena pengguna menutup CanCut: jangan dibuka lagi.
+    ; Dipasang karena pengguna menutup Cucut: jangan dibuka lagi.
     ${If} $1 == "=tutup"
       StrCpy $PERBARUI "tutup"
     ${EndIf}
     ; Ikon desktop yang sudah dihapus pengguna tidak dibuat lagi.
-    ${IfNot} ${FileExists} "$DESKTOP\CanCut.lnk"
+    ${IfNot} ${FileExists} "$DESKTOP\Cucut.lnk"
       SectionSetFlags ${DESKTOP} 0
     ${EndIf}
-    ; Tunggu CanCut selesai menyimpan dan menutup, paling lama 60 detik.
+    ; Tunggu Cucut selesai menyimpan dan menutup, paling lama 60 detik.
     StrCpy $2 0
     ${DoWhile} $2 < 120
-      ${IfNot} ${FileExists} "$INSTDIR\cancut.exe"
+      ${IfNot} ${FileExists} "$INSTDIR\cucut.exe"
         ${ExitDo}
       ${EndIf}
       ClearErrors
-      FileOpen $0 "$INSTDIR\cancut.exe" a
+      FileOpen $0 "$INSTDIR\cucut.exe" a
       ${IfNot} ${Errors}
         FileClose $0
         ${ExitDo}
@@ -129,9 +129,9 @@ FunctionEnd
 
 Function BukaLagi
   ${If} $PERBARUI == "ya"
-  ${AndIf} ${FileExists} "$INSTDIR\cancut.exe"
+  ${AndIf} ${FileExists} "$INSTDIR\cucut.exe"
     SetOutPath "$INSTDIR"
-    Exec '"$INSTDIR\cancut.exe"'
+    Exec '"$INSTDIR\cucut.exe"'
   ${EndIf}
 FunctionEnd
 Function .onInstSuccess
@@ -144,34 +144,34 @@ FunctionEnd
 Section "Uninstall"
   !insertmacro CekJalan
   ; Bawaan: proyek tetap disimpan.
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Hapus juga semua proyek, pengaturan, model suara, API key, dan login Google CanCut?$\r$\n$\r$\nVideo, foto, dan musik asli tidak disentuh." /SD IDNO IDNO simpan
-    nsExec::Exec '"$INSTDIR\cancut.exe" hapus-kunci'
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Hapus juga semua proyek, pengaturan, model suara, API key, dan login Google Cucut?$\r$\n$\r$\nVideo, foto, dan musik asli tidak disentuh." /SD IDNO IDNO simpan
+    nsExec::Exec '"$INSTDIR\cucut.exe" hapus-kunci'
     Pop $0
-    RMDir /r "$APPDATA\CanCut"
+    RMDir /r "$APPDATA\Cucut"
   simpan:
   ; File pratinjau sementara selalu bisa dibuat ulang.
-  RMDir /r "$LOCALAPPDATA\CanCut\cache"
-  RMDir "$LOCALAPPDATA\CanCut"
-  ; Hanya file milik CanCut yang dihapus, satu per satu.
-  Delete "$INSTDIR\cancut.exe"
+  RMDir /r "$LOCALAPPDATA\Cucut\cache"
+  RMDir "$LOCALAPPDATA\Cucut"
+  ; Hanya file milik Cucut yang dihapus, satu per satu.
+  Delete "$INSTDIR\cucut.exe"
   Delete "$INSTDIR\LISENSI.txt"
   Delete "$INSTDIR\LISENSI-LENGKAP.txt"
   !include "${DAFTAR}"
   RMDir "$INSTDIR\ffmpeg"
   RMDir "$INSTDIR\whisper"
   RMDir "$INSTDIR\models"
-  Delete "$INSTDIR\android\CanCut-*.apk"
+  Delete "$INSTDIR\android\Cucut-*.apk"
   Delete "$INSTDIR\android\pembaruan-android.json"
   RMDir "$INSTDIR\android"
   Delete "$INSTDIR\uninstall.exe"
   RMDir "$INSTDIR"
-  Delete "$SMPROGRAMS\CanCut.lnk"
-  Delete "$DESKTOP\CanCut.lnk"
+  Delete "$SMPROGRAMS\Cucut.lnk"
+  Delete "$DESKTOP\Cucut.lnk"
   DeleteRegKey HKCU "${KUNCI}"
-  DeleteRegKey HKCU "Software\CanCut"
+  DeleteRegKey HKCU "Software\Cucut"
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${UTAMA} "Program, FFmpeg, dan alat subtitle."
-  !insertmacro MUI_DESCRIPTION_TEXT ${DESKTOP} "Pintasan CanCut di desktop."
+  !insertmacro MUI_DESCRIPTION_TEXT ${DESKTOP} "Pintasan Cucut di desktop."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END

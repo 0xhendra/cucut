@@ -258,7 +258,7 @@ impl App {
             ui.horizontal_centered(|ui| {
                 if small {
                     ui.add(egui::Image::new((self.logo.id(), vec2(28.0, 28.0))));
-                    ui.label(bold("CanCut").size(17.0));
+                    ui.label(bold("Cucut").size(17.0));
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if small {

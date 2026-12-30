@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nomor versi dan batas SDK diisi oleh android/buat.py. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.cancut.app">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.cucut.app">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
@@ -16,7 +16,7 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     </queries>
     <application
-        android:label="CanCut"
+        android:label="Cucut"
         android:icon="@mipmap/ikon"
         android:theme="@style/Tema"
         android:hasCode="true"
@@ -30,7 +30,7 @@
             android:launchMode="singleTask"
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
-            <meta-data android:name="android.app.lib_name" android:value="cancut" />
+            <meta-data android:name="android.app.lib_name" android:value="cucut" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

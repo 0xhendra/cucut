@@ -1,10 +1,10 @@
-# Ikut membantu CanCut
+# Ikut membantu Cucut
 
 ## Melaporkan bug
 
-Buka [issue baru](https://github.com/thumanggors/cancut/issues/new) dan sertakan:
+Buka [issue baru](https://github.com/thumanggors/cucut/issues/new) dan sertakan:
 
-- versi CanCut, serta versi Windows atau model HP dan versi Android
+- versi Cucut, serta versi Windows atau model HP dan versi Android
 - langkah sampai masalahnya muncul, dan apa yang seharusnya terjadi
 - tangkapan layar atau pesan errornya
 
@@ -17,15 +17,15 @@ Untuk perubahan besar, buka issue dulu supaya arahnya disepakati sebelum Anda me
 Anda membutuhkan Windows, Git, Python 3.12, Rust, dan [GitHub CLI](https://cli.github.com).
 
 ```bash
-git clone https://github.com/thumanggors/cancut.git
-cd cancut
+git clone https://github.com/thumanggors/cucut.git
+cd cucut
 ```
 
 FFmpeg, whisper, dan model tidak disimpan di git. Nama rilisnya tercatat sebagai `tag` di `alat/bahan.json`; ganti `TAG` di bawah dengan nilai itu:
 
 ```bash
-gh release download TAG -R thumanggors/cancut -p cancut-bahan.zip -D target
-python alat/bahan.py buka target/cancut-bahan.zip
+gh release download TAG -R thumanggors/cucut -p cucut-bahan.zip -D target
+python alat/bahan.py buka target/cucut-bahan.zip
 cargo run --release
 ```
 

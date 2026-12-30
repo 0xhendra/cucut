@@ -1,10 +1,10 @@
-"""Membuka jendela CanCut sebentar, memastikan ia hidup dan merespons, lalu menutupnya dengan wajar.
-Pemakaian: python alat/jendela.py CANCUT.exe FOLDER_DATA_UJI [VIDEO]"""
+"""Membuka jendela Cucut sebentar, memastikan ia hidup dan merespons, lalu menutupnya dengan wajar.
+Pemakaian: python alat/jendela.py CUCUT.exe FOLDER_DATA_UJI [VIDEO]"""
 import ctypes, os, subprocess, sys, time
 from ctypes import wintypes
 
 u = ctypes.windll.user32
-env = {**os.environ, "CANCUT_DATA": os.path.abspath(sys.argv[2])}
+env = {**os.environ, "CUCUT_DATA": os.path.abspath(sys.argv[2])}
 p = subprocess.Popen([os.path.abspath(sys.argv[1]), *map(os.path.abspath, sys.argv[3:4])], env=env)
 
 
@@ -18,7 +18,7 @@ def window():
         if pid.value == p.pid and u.IsWindowVisible(h):
             t = ctypes.create_unicode_buffer(200)
             u.GetWindowTextW(h, t, 200)
-            if t.value == "CanCut":
+            if t.value == "Cucut":
                 found.append((h, t.value))
         return True
 

@@ -1,6 +1,6 @@
 """Membuat aplikasi Android. Pemakaian: python android/buat.py [--uji] [--tanpa-daftar]
-Hasil: dist/CanCut-<versi>.apk (HP arm64) dan dist/pembaruan-android.json (daftar versi bertanda tangan).
---uji: hanya target/hp/CanCut-uji.apk untuk emulator x86_64, tanpa daftar versi. --versi X memalsukan versi uji.
+Hasil: dist/Cucut-<versi>.apk (HP arm64) dan dist/pembaruan-android.json (daftar versi bertanda tangan).
+--uji: hanya target/hp/Cucut-uji.apk untuk emulator x86_64, tanpa daftar versi. --versi X memalsukan versi uji.
 --tanpa-daftar: daftar versinya ditandatangani di tempat lain (GitHub Actions)."""
 import hashlib, os, re, secrets, shutil, subprocess, sys, zipfile
 from pathlib import Path
@@ -29,7 +29,7 @@ def jalan(*cmd, **k):
 # ---------- Pustaka Rust ----------
 rumah = Path.home()
 kargo = os.environ.get("CARGO_HOME") or str(rumah / ".cargo")
-sembunyi = [] if uji else [f"--remap-path-prefix={rumah}=~", f"--remap-path-prefix={kargo}=cargo", f"--remap-path-prefix={ROOT}=cancut"]
+sembunyi = [] if uji else [f"--remap-path-prefix={rumah}=~", f"--remap-path-prefix={kargo}=cargo", f"--remap-path-prefix={ROOT}=cucut"]
 profil = [] if uji else ["--release"]
 env = lingkungan(abi, sembunyi)
 if not uji:
@@ -39,13 +39,13 @@ if not uji:
 if not uji:
     jalan(sys.executable, ROOT / "alat/lisensi.py", stdout=subprocess.DEVNULL)
 if "--tanpa-rust" not in sys.argv:
-    jalan("cargo", "rustc", "--lib", "--crate-type", "cdylib", "-j", os.environ.get("CANCUT_J", "7"), "--target", TRIPLE[abi], "--target-dir", "target/hp", *profil, cwd=ROOT, env=env)
-pustaka = ROOT / "target/hp" / TRIPLE[abi] / ("debug" if uji else "release") / "libcancut.so"
+    jalan("cargo", "rustc", "--lib", "--crate-type", "cdylib", "-j", os.environ.get("CUCUT_J", "7"), "--target", TRIPLE[abi], "--target-dir", "target/hp", *profil, cwd=ROOT, env=env)
+pustaka = ROOT / "target/hp" / TRIPLE[abi] / ("debug" if uji else "release") / "libcucut.so"
 data = pustaka.read_bytes()
 nama = rumah.name
 for t in (f"\\Users\\{nama}", f"/Users/{nama}"):
     data = data.replace(t.encode(), (t[:-len(nama)] + "x" * len(nama)).encode())
-rapi = kerja / "libcancut.so"
+rapi = kerja / "libcucut.so"
 rapi.write_bytes(data)
 if uji:
     from alat import NDK
@@ -79,9 +79,9 @@ if not toko.exists():
     if os.environ.get("CI"):
         sys.exit("Kunci APK tidak ada. Kunci baru tidak dibuat di sini: HP akan menolak pembaruannya.")
     sandi.write_text(secrets.token_urlsafe(32), encoding="ascii")
-    jalan(jdk() / "keytool.exe", "-genkeypair", "-keystore", toko, "-storetype", "PKCS12", "-storepass:file", sandi, "-alias", "cancut",
-          "-keyalg", "RSA", "-keysize", "3072", "-validity", "18250", "-dname", "CN=CanCut")
-apk = kerja / f"CanCut-uji-{versi}.apk" if uji else ROOT / "dist" / f"CanCut-{versi}.apk"
+    jalan(jdk() / "keytool.exe", "-genkeypair", "-keystore", toko, "-storetype", "PKCS12", "-storepass:file", sandi, "-alias", "cucut",
+          "-keyalg", "RSA", "-keysize", "3072", "-validity", "18250", "-dname", "CN=Cucut")
+apk = kerja / f"Cucut-uji-{versi}.apk" if uji else ROOT / "dist" / f"Cucut-{versi}.apk"
 apk.parent.mkdir(exist_ok=True)
 jalan(jdk() / "java.exe", "-jar", BANGUN / "lib/apksigner.jar", "sign", "--ks", toko, "--ks-pass", f"file:{sandi}", "--v4-signing-enabled", "false", "--out", apk, rata)
 jalan(jdk() / "java.exe", "-jar", BANGUN / "lib/apksigner.jar", "verify", "--min-sdk-version", API, apk)

@@ -1,8 +1,8 @@
 mod common;
-use cancut::agent::*;
-use cancut::llm::*;
-use cancut::model::*;
-use cancut::secrets;
+use cucut::agent::*;
+use cucut::llm::*;
+use cucut::model::*;
+use cucut::secrets;
 use common::*;
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Read, Write};
@@ -127,7 +127,7 @@ fn izin_gambar_dan_format_anthropic() {
     a.lib.wait_proxy(&a.lib.asset(&p.media[0]), &Default::default()).unwrap();
     let (url, seen) = server(vec![r#"{"title":"A","script":"B","steps":["C"]}"#.into()]);
     // Server tiruan memakai nama kunci uji tersendiri, bukan kunci pengguna.
-    unsafe { std::env::set_var("CANCUT_ANTHROPIC_URL", &url) };
+    unsafe { std::env::set_var("CUCUT_ANTHROPIC_URL", &url) };
     if secrets::load("anthropic").is_some() {
         println!("dilewati: sudah ada API key asli di komputer ini");
         return;
@@ -160,8 +160,8 @@ fn langganan_lewat_cli_resmi() {
     let d = dir("cli");
     let f = d.join("claude.cmd");
     std::fs::write(&f, "@echo off\r\nmore > nul\r\necho {\"is_error\":false,\"result\":\"{\\\"title\\\":\\\"T\\\",\\\"script\\\":\\\"S\\\",\\\"steps\\\":[\\\"x\\\"]}\",\"usage\":{\"input_tokens\":7,\"output_tokens\":3}}\r\n").unwrap();
-    unsafe { std::env::set_var("CANCUT_CLAUDE_EXE", &f) };
-    unsafe { std::env::set_var("CANCUT_DATA", d.join("data")) };
+    unsafe { std::env::set_var("CUCUT_CLAUDE_EXE", &f) };
+    unsafe { std::env::set_var("CUCUT_DATA", d.join("data")) };
     let c = Client { provider: Provider::ClaudeCli, model: String::new(), local_url: String::new() };
     let (t, u) = c.chat("sistem", &[Message { user: true, text: "hai".into(), images: vec![] }], &Default::default()).unwrap();
     assert_eq!(extract_json(&t).unwrap()["title"], "T");
@@ -192,9 +192,9 @@ fn hening_subtitle_dan_biaya() {
     assert!(!told(false).contains("satu") && told(false).contains("(subtitle)") && told(true).contains("satu"));
     // Agent tidak boleh menunjuk file di perangkat pengguna.
     for c in [json!({"cmd":"set_clip","clip":id,"set":{"lut":{"path":"C:/x.cube","amount":1.0}}}), json!({"cmd":"add_adjustment","set":{"lut":{"path":"C:/x.cube","amount":1.0}}})] {
-        assert!(cancut::commands::parse_agent_command(&c).unwrap_err().to_string().contains("LUT"));
+        assert!(cucut::commands::parse_agent_command(&c).unwrap_err().to_string().contains("LUT"));
     }
-    assert!(cancut::commands::parse_agent_command(&json!({"cmd":"set_clip","clip":id,"set":{"lut":null}})).is_ok());
+    assert!(cucut::commands::parse_agent_command(&json!({"cmd":"set_clip","clip":id,"set":{"lut":null}})).is_ok());
     // Biaya: hanya memakai harga yang memang diketahui.
     let h = parse_prices(&json!({"data":[{"id":"anthropic/claude-opus-5.6","pricing":{"prompt":"0.000004","completion":"0.00002"}}]}));
     assert_eq!(h["claude-opus-5-6"], (0.000004, 0.00002));

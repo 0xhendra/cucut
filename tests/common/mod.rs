@@ -1,15 +1,15 @@
 #![allow(dead_code)]
 //! Video uji dibuat sendiri dengan FFmpeg; tidak ada media orang lain.
-use cancut::commands::{Command, Editor, NoServices};
-use cancut::media::{Library, probe, tool};
-use cancut::model::*;
+use cucut::commands::{Command, Editor, NoServices};
+use cucut::media::{Library, probe, tool};
+use cucut::model::*;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 pub fn dir(name: &str) -> PathBuf {
-    // CANCUT_TES: folder kerja saat tes dijalankan di dalam Android.
-    let d = std::env::var_os("CANCUT_TES").map_or(PathBuf::from(env!("CARGO_TARGET_TMPDIR")), PathBuf::from).join(name);
+    // CUCUT_TES: folder kerja saat tes dijalankan di dalam Android.
+    let d = std::env::var_os("CUCUT_TES").map_or(PathBuf::from(env!("CARGO_TARGET_TMPDIR")), PathBuf::from).join(name);
     std::fs::create_dir_all(&d).unwrap();
     d
 }

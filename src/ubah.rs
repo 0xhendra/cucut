@@ -145,7 +145,7 @@ pub fn convert(input: &Path, out: &Path, j: &Job, pr: &Progress) -> Result<PathB
         bail!("Ruang disk kurang: butuh sekitar {}", human(need));
     }
     let part = out.with_extension(format!("part.{}", f.ext()));
-    let log = std::env::temp_dir().join(format!("cancut-{}", crate::store::new_id()));
+    let log = std::env::temp_dir().join(format!("cucut-{}", crate::store::new_id()));
     let r = attempts(input, &m, &part, &log, j, pr);
     for s in ["-0.log", "-0.log.mbtree", "-0.log.cutree", ".cutree"] {
         let _ = std::fs::remove_file(format!("{}{s}", log.display()));

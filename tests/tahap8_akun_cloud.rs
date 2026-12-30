@@ -2,11 +2,11 @@
 mod common;
 #[path = "common/google.rs"]
 mod google;
-use cancut::akun::{Account, Client, Server};
-use cancut::awan::{Cloud, Sent, sweep};
-use cancut::commands::{ClipPatch, Command, NoServices};
-use cancut::model::*;
-use cancut::store::{Store, load_file, project_path};
+use cucut::akun::{Account, Client, Server};
+use cucut::awan::{Cloud, Sent, sweep};
+use cucut::commands::{ClipPatch, Command, NoServices};
+use cucut::model::*;
+use cucut::store::{Store, load_file, project_path};
 use common::*;
 use google::{Google, ID, SECRET};
 use std::cell::Cell;
@@ -48,7 +48,7 @@ fn project(d: &Path, id: &str, big: usize) -> Project {
     noise(&a, big, 7);
     noise(&b, 300_000, 9);
     std::fs::write(&l, "LUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1\n").unwrap();
-    let mut e = cancut::commands::Editor::new(Project::new(id, "Liburan"));
+    let mut e = cucut::commands::Editor::new(Project::new(id, "Liburan"));
     for (p, kind) in [(&a, MediaKind::Video), (&b, MediaKind::Audio)] {
         let media = Media { id: 0, path: p.to_string_lossy().into(), name: p.file_name().unwrap().to_string_lossy().into(), kind, duration: 5 * TPS, width: 640, height: 360, fps: 30.0, has_audio: true, hdr: false, size: std::fs::metadata(p).unwrap().len(), mtime: 5, credit: String::new() };
         let m = e.apply(&Command::AddMedia { media }, &NoServices).unwrap()["media"].as_u64().unwrap();
@@ -156,7 +156,7 @@ fn login_bertahan_setelah_dibuka_ulang() {
     drop(a);
     let a = open();
     let r = (a.ready(), a.own_client(), a.profile().map(|p| p.email), a.token().is_ok());
-    // Izin dicabut di halaman akun Google: CanCut keluar sendiri dan menjelaskannya.
+    // Izin dicabut di halaman akun Google: Cucut keluar sendiri dan menjelaskannya.
     g.lock().refresh.clear();
     let b = open();
     let e = b.token().unwrap_err().to_string();
@@ -282,7 +282,7 @@ fn gangguan_dan_file_rusak() {
     assert!(b.download(&i, GO, &|_| ()).unwrap_err().to_string().contains("tidak valid"));
     set(&|_| keep.replacen("awan:", "C:/Windows/", 1));
     assert!(b.download(&i, GO, &|_| ()).unwrap_err().to_string().contains("tidak valid"));
-    set(&|_| keep.replace("\"cancut\":1", "\"cancut\":2"));
+    set(&|_| keep.replace("\"cucut\":1", "\"cucut\":2"));
     assert!(b.download(&i, GO, &|_| ()).unwrap_err().to_string().contains("lebih baru"));
     set(&|_| keep.replace("Liburan pantai.mp4", "../../../keluar.mp4"));
     let (q, _) = b.place(b.download(&i, GO, &|_| ()).unwrap(), false).unwrap();

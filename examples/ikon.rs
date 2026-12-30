@@ -1,4 +1,4 @@
-//! Membuat assets/logo.png (ubin ikon) dan assets/cancut.ico dari logo milik pengguna
+//! Membuat assets/logo.png (ubin ikon) dan assets/cucut.ico dari logo milik pengguna
 //! (assets/logo-asli.png). Jalankan: cargo run --example ikon
 use image::{Rgba, RgbaImage, imageops};
 
@@ -73,5 +73,5 @@ fn main() {
         at += b.len() as u32;
     }
     f.extend(images.concat());
-    std::fs::write("assets/cancut.ico", f).unwrap();
+    std::fs::write("assets/cucut.ico", f).unwrap();
 }

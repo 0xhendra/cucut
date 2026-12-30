@@ -1,9 +1,9 @@
 //! Wajah, tubuh, kuas, cahaya, dan gambar gabungan. Semua orang di sini digambar rumus.
 mod common;
-use cancut::commands::*;
-use cancut::export::{Renderer, ensure_effects};
-use cancut::media::Library;
-use cancut::model::*;
+use cucut::commands::*;
+use cucut::export::{Renderer, ensure_effects};
+use cucut::media::Library;
+use cucut::model::*;
 use common::*;
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -78,7 +78,7 @@ fn retouch_bentuk_dan_riasan() {
     save("asli", &a);
     let face = [480, 110, 800, 560];
     let mut worst = vec![];
-    for d in cancut::figure::Beauty::DIALS {
+    for d in cucut::figure::Beauty::DIALS {
         go(&mut e, json!({"cmd":"set_clip","clip":c,"set":{"figure":{"faces":[{(d.0):1.0}]}}}));
         let b = shot(&e, &l, 1.0);
         save(d.0, &b);
@@ -138,8 +138,8 @@ fn kuas_potong_kuas_bentuk_dan_cahaya() {
     let c = add(&mut e, m, 0.0, 0.0, 2.0);
     let a = shot(&e, &l, 1.0);
     // Pertahankan separuh kiri, hapus sisanya.
-    let (w, h) = cancut::figure::grid(1280, 720);
-    let mut p = cancut::figure::Paint::default();
+    let (w, h) = cucut::figure::grid(1280, 720);
+    let mut p = cucut::figure::Paint::default();
     let v: Vec<i8> = (0..w * h).map(|i| if i % w < w / 2 { 1 } else { 0 }).collect();
     p.set_cells(w, h, &v);
     assert_eq!(p.cells(), v);
@@ -169,7 +169,7 @@ fn bentuk_tubuh_dari_siluet() {
     let m = import(&mut e, &face_clip());
     let c = add(&mut e, m, 0.0, 0.0, 1.0);
     let a = shot(&e, &l, 0.5);
-    for d in cancut::figure::Body::DIALS {
+    for d in cucut::figure::Body::DIALS {
         go(&mut e, json!({"cmd":"set_clip","clip":c,"set":{"figure":{"body":{(d.0):1.0}}}}));
         let b = shot(&e, &l, 0.5);
         save(&format!("tubuh-{}", d.0), &b);
@@ -219,7 +219,7 @@ fn bentuk_tubuh_seluruh_badan() {
     let part = |a: &[u8], b: &[u8], y0: usize, y1: usize| (y0 * 720 * 4..y1 * 720 * 4).map(|i| a[i].abs_diff(b[i]) as u64).sum::<u64>() as f64 / ((y1 - y0) * 720 * 4) as f64;
     let a = shot(&e);
     let mut bad = vec![];
-    for d in cancut::figure::Body::DIALS {
+    for d in cucut::figure::Body::DIALS {
         go(&mut e, json!({"cmd":"set_clip","clip":c,"set":{"figure":{"body":{(d.0):1.0}}}}));
         let b = shot(&e);
         image::RgbaImage::from_raw(720, 1280, b.clone()).unwrap().save(dir("wajah").join(format!("berdiri-{}.png", d.0))).unwrap();

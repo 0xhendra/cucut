@@ -6,12 +6,12 @@ from alat import ROOT, SDK, TRIPLE, lingkungan
 
 ADB = [str(SDK / "platform-tools/adb.exe"), *shlex.split(os.environ.get("ADB_ARG", ""))]
 tes = sys.argv[1:] or ["tahap1_editor", "tahap2_ekspor", "tahap4_pro", "tahap5_lanjutan", "tahap6_pustaka", "tahap8_akun_cloud"]
-r = subprocess.run(["cargo", "test", "--no-run", "--message-format=json-render-diagnostics", "-j", os.environ.get("CANCUT_J", "7"), "--target", TRIPLE["x86_64"], "--target-dir", "target/hp", *[x for t in tes for x in ("--test", t)]],
+r = subprocess.run(["cargo", "test", "--no-run", "--message-format=json-render-diagnostics", "-j", os.environ.get("CUCUT_J", "7"), "--target", TRIPLE["x86_64"], "--target-dir", "target/hp", *[x for t in tes for x in ("--test", t)]],
                    cwd=ROOT, env=lingkungan("x86_64"), stdout=subprocess.PIPE, text=True, encoding="utf8")
 if r.returncode:
     sys.exit(r.returncode)
 bin = {j["target"]["name"]: j["executable"] for j in map(json.loads, r.stdout.splitlines()) if j.get("reason") == "compiler-artifact" and j.get("executable")}
-D = "/data/local/tmp/cancut"
+D = "/data/local/tmp/cucut"
 # Ucapan uji dibuat Windows saat tes biasa; suara Android hanya bisa diuji dari dalam aplikasinya.
 UCAPAN = ROOT / "target/tmp/media/ucapan.wav"
 BATAS = 600  # detik per berkas tes; yang macet dihentikan
@@ -27,7 +27,7 @@ if UCAPAN.exists():
 
 def satu(n):
     subprocess.run([*ADB, "push", bin[n], f"{D}/{n}"], check=True, stdout=subprocess.DEVNULL)
-    e = f"cd {D} && chmod 755 {n} && CANCUT_TES={D}/tes CANCUT_DATA={D}/data CANCUT_FFMPEG={D}/lib RUST_BACKTRACE=0 timeout -s KILL {BATAS} ./{n} --test-threads=2 --skip teks_menjadi_suara 2>&1"
+    e = f"cd {D} && chmod 755 {n} && CUCUT_TES={D}/tes CUCUT_DATA={D}/data CUCUT_FFMPEG={D}/lib RUST_BACKTRACE=0 timeout -s KILL {BATAS} ./{n} --test-threads=2 --skip teks_menjadi_suara 2>&1"
     x = subprocess.run([*ADB, "shell", e], capture_output=True, text=True, errors="replace")
     return n, x.returncode, x.stdout + x.stderr
 

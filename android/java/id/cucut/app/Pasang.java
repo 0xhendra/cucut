@@ -1,4 +1,4 @@
-package id.cancut.app;
+package id.cucut.app;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

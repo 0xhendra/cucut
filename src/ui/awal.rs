@@ -430,7 +430,7 @@ impl App {
         let c = pal(ui.ctx());
         ui.horizontal(|ui| {
             ui.add(egui::Image::new((self.logo.id(), vec2(26.0, 26.0))));
-            ui.label(bold("CanCut").size(16.0));
+            ui.label(bold("Cucut").size(16.0));
         });
         ui.add_space(4.0);
         egui::Frame::new().fill(c.panel).corner_radius(10).inner_margin(6).show(ui, |ui| {

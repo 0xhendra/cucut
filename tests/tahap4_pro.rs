@@ -1,8 +1,8 @@
 mod common;
-use cancut::analysis;
-use cancut::commands::*;
-use cancut::export::{Renderer, ensure_effects};
-use cancut::model::*;
+use cucut::analysis;
+use cucut::commands::*;
+use cucut::export::{Renderer, ensure_effects};
+use cucut::model::*;
 use common::*;
 use serde_json::json;
 use std::sync::Arc;
@@ -10,7 +10,7 @@ use std::sync::Arc;
 fn go(e: &mut Editor, j: serde_json::Value) -> serde_json::Value {
     e.apply(&serde_json::from_value(j).unwrap(), &NoServices).unwrap()
 }
-fn shot(e: &Editor, l: &Arc<cancut::media::Library>, t: f64) -> Vec<u8> {
+fn shot(e: &Editor, l: &Arc<cucut::media::Library>, t: f64) -> Vec<u8> {
     let p = e.project().clone();
     Renderer::new(&p, l, 640, 360).unwrap().still(ticks(t)).unwrap()
 }
@@ -124,7 +124,7 @@ fn pelacakan_gerak_dan_teks_mengikuti() {
     let tr = go(&mut e, json!({"cmd":"add_tracker","clip":c,"name":"Kotak","samples":v}))["tracker"].as_u64().unwrap();
     let t = go(&mut e, json!({"cmd":"add_text","text":"X","start":0,"duration":3}))["clip"].as_u64().unwrap();
     go(&mut e, json!({"cmd":"set_clip","clip":t,"set":{"follow":{"clip":c,"tracker":tr}}}));
-    let lay = cancut::scene::evaluate(e.project(), ticks(2.0), None).pop().unwrap();
+    let lay = cucut::scene::evaluate(e.project(), ticks(2.0), None).pop().unwrap();
     let (x, y) = pos(2.0);
     assert!((lay.x as f64 + 0.5 - x).abs() < 0.01 && (lay.y as f64 + 0.5 - y).abs() < 0.015);
 }
@@ -207,7 +207,7 @@ fn subtitle_otomatis_lokal() {
     let c = add(&mut e, m, 0.0, 0.0, 60.0);
     let a = l.asset(&e.project().media[0]);
     *a.transcript.write().unwrap() = None;
-    cancut::speech::transcribe(&l, &a, "base", "auto");
+    cucut::speech::transcribe(&l, &a, "base", "auto");
     let t = std::time::Instant::now();
     while a.transcript.read().unwrap().is_none() {
         let err: Vec<_> = l.jobs.lock().unwrap().iter().filter_map(|j| j.error.lock().unwrap().clone()).collect();
@@ -218,7 +218,7 @@ fn subtitle_otomatis_lokal() {
     println!("{v:?}");
     let all = v.iter().map(|x| x.2.to_lowercase()).collect::<Vec<_>>().join(" ");
     assert!(all.contains("hello") && all.contains("video"), "{all}");
-    let r = e.apply(&serde_json::from_value(json!({"cmd":"auto_subtitle","clips":[c]})).unwrap(), &cancut::media::LibServices(l.clone())).unwrap();
+    let r = e.apply(&serde_json::from_value(json!({"cmd":"auto_subtitle","clips":[c]})).unwrap(), &cucut::media::LibServices(l.clone())).unwrap();
     assert!(r["count"].as_u64().unwrap() >= 1);
     assert!(e.project().tracks.iter().any(|t| t.name == "Subtitle" && !t.clips.is_empty()));
 }

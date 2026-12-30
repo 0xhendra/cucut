@@ -7,7 +7,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parent.parent
 REPO = "https://packages.termux.dev/apt/termux-main/"
 ABI = {"aarch64": "arm64-v8a", "x86_64": "x86_64"}
-# Program yang dijalankan CanCut; sisanya adalah pustaka yang mereka butuhkan.
+# Program yang dijalankan Cucut; sisanya adalah pustaka yang mereka butuhkan.
 MAU = {"ffmpeg": ["bin/ffmpeg", "bin/ffprobe"]}
 # Pustaka bawaan Android; tidak ikut dibungkus.
 SISTEM = {"libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so", "libmediandk.so", "libEGL.so", "libGLESv2.so", "libGLESv1_CM.so", "libvulkan.so", "libOpenSLES.so", "libaaudio.so", "libcamera2ndk.so", "libnativewindow.so", "libjnigraphics.so", "libbinder_ndk.so", "libOpenMAXAL.so", "libGLESv3.so"}

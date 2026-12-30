@@ -1,5 +1,5 @@
 """Mengambil huruf Noto Color Emoji format gambar (CBDT) untuk versi Android; versinya dikunci.
-Huruf emoji bawaan Android baru memakai COLRv1 yang belum didukung mesin teks CanCut.
+Huruf emoji bawaan Android baru memakai COLRv1 yang belum didukung mesin teks Cucut.
 Pemakaian: python alat/emoji_android.py   Hasil: vendor/android/NotoColorEmoji.ttf"""
 import hashlib, struct, sys, urllib.request
 from pathlib import Path

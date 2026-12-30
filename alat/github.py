@@ -1,4 +1,4 @@
-"""Mengirim CanCut ke GitHub. Dijalankan pemiliknya lewat "Kirim ke GitHub.cmd".
+"""Mengirim Cucut ke GitHub. Dijalankan pemiliknya lewat "Kirim ke GitHub.cmd".
 Pertama kali: masuk ke GitHub, membuat proyek publik, memasang kunci rilis, dan mengunggah bahan besar.
 Selanjutnya: menyimpan perubahan dan mengirimnya. GitHub lalu membuat dan menerbitkan versi barunya.
 --periksa: hanya menampilkan file yang akan dikirim, tanpa menghubungi GitHub."""
@@ -9,8 +9,8 @@ import bahan, pindai
 
 root = Path(__file__).resolve().parent.parent
 rahasia = root / "rahasia"
-# Satu-satunya akun GitHub yang boleh menerima CanCut.
-PEMILIK = "thumanggors"
+# Satu-satunya akun GitHub yang boleh menerima Cucut.
+PEMILIK = "0xhendra"
 GH_VERSI, GH_SIDIK = "2.108.0", "fbf16c540c4c167fd0b55da15e52cd62ee47a36bdb54e3092583699eff301ef7"
 sys.stdout.reconfigure(encoding="utf8", errors="replace", line_buffering=True)
 
@@ -85,7 +85,7 @@ def periksa_isi():
 def utama():
     ada = [n for n in ("kunci-rilis.txt", "android.p12", "android-sandi.txt") if (rahasia / n).exists()]
     if len(ada) < 3:
-        berhenti("Folder rahasia tidak lengkap. Tanpa kunci rilis, CanCut yang sudah terpasang menolak pembaruan.")
+        berhenti("Folder rahasia tidak lengkap. Tanpa kunci rilis, Cucut yang sudah terpasang menolak pembaruan.")
     siapkan_git()
     if "--periksa" in sys.argv:
         v = periksa_isi()
@@ -99,20 +99,20 @@ def utama():
     aku = json.loads(jalan(gh, "api", "user")[1])
     print(f"Akun GitHub yang masuk: {aku['login']}")
     if aku["login"].lower() != PEMILIK.lower():
-        berhenti(f"Dibatalkan: CanCut hanya boleh dikirim ke akun {PEMILIK}. Tidak ada yang dikirim.\nKeluar dulu dengan perintah ini, lalu jalankan lagi dan masuk sebagai {PEMILIK}:\n\"{gh}\" auth logout -h github.com -u {aku['login']}")
+        berhenti(f"Dibatalkan: Cucut hanya boleh dikirim ke akun {PEMILIK}. Tidak ada yang dikirim.\nKeluar dulu dengan perintah ini, lalu jalankan lagi dan masuk sebagai {PEMILIK}:\n\"{gh}\" auth logout -h github.com -u {aku['login']}")
     # Email pribadi tidak ikut tampil di riwayat proyek publik.
     jalan("git", "config", "user.name", aku["login"])
     jalan("git", "config", "user.email", f"{aku['id']}+{aku['login']}@users.noreply.github.com")
 
     ok, url = jalan("git", "config", "--get", "remote.origin.url", boleh_gagal=True)
     if not ok:
-        nama = tanya("Nama proyek di GitHub [cancut]: ", "cancut")
+        nama = tanya("Nama proyek di GitHub [cucut]: ", "cucut")
         if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", nama):
             berhenti("Nama proyek hanya boleh berisi huruf, angka, titik, dan tanda hubung.")
         ada, info = jalan(gh, "repo", "view", f"{aku['login']}/{nama}", "--json", "isEmpty", boleh_gagal=True)
         if ada and not json.loads(info)["isEmpty"]:
             berhenti(f"Dibatalkan: github.com/{aku['login']}/{nama} sudah berisi. Pakai nama lain supaya isinya tidak tersentuh.")
-        print(f"\nCanCut akan dikirim ke github.com/{aku['login']}/{nama} sebagai proyek PUBLIK: siapa pun bisa melihat kode CanCut\ndan mengunduh aplikasinya. Harus publik supaya CanCut milik pengguna bisa mengambil pembaruan.")
+        print(f"\nCucut akan dikirim ke github.com/{aku['login']}/{nama} sebagai proyek PUBLIK: siapa pun bisa melihat kode Cucut\ndan mengunduh aplikasinya. Harus publik supaya Cucut milik pengguna bisa mengambil pembaruan.")
         if tanya("Ketik YA untuk melanjutkan: ").upper() != "YA":
             berhenti("Dibatalkan. Tidak ada yang dikirim.")
         if not ada:
@@ -147,12 +147,12 @@ def utama():
     if not d or not jalan(gh, "release", "view", d["tag"], "-R", repo, boleh_gagal=True)[0]:
         paket, d = bahan.kemas()
         # Rilis pertama membutuhkan satu commit di GitHub.
-        kirim(gh, repo, "Bahan CanCut [skip ci]")
+        kirim(gh, repo, "Bahan Cucut [skip ci]")
         print(f"Mengunggah bahan ({paket.stat().st_size / 1e6:.0f} MB), hanya sekali…")
-        jalan(gh, "release", "create", d["tag"], paket, "-R", repo, "--prerelease", "--latest=false", "--title", "Bahan pembuat CanCut", "--notes", "FFmpeg, whisper, dan model untuk membuat CanCut. Pengguna tidak perlu mengunduh ini.", tampil=True)
+        jalan(gh, "release", "create", d["tag"], paket, "-R", repo, "--prerelease", "--latest=false", "--title", "Bahan pembuat Cucut", "--notes", "FFmpeg, whisper, dan model untuk membuat Cucut. Pengguna tidak perlu mengunduh ini.", tampil=True)
         jalan(gh, "workflow", "run", "rilis.yml", "-R", repo, "--ref", cabang())
     else:
-        kirim(gh, repo, tanya("Apa yang berubah? [Perbarui CanCut]: ", "Perbarui CanCut"))
+        kirim(gh, repo, tanya("Apa yang berubah? [Perbarui Cucut]: ", "Perbarui Cucut"))
     print(f"\nTerkirim. GitHub sekarang membuat versi barunya; ikuti di https://github.com/{repo}/actions\nSetelah selesai, unduhannya ada di https://github.com/{repo}/releases/latest")
 
 

@@ -1,6 +1,6 @@
 //! Pembaruan otomatis: dari folder dan dari server web, dan penolakan file yang diubah.
 mod common;
-use cancut::update::{Device, Release, Updater, hex, sign};
+use cucut::update::{Device, Release, Updater, hex, sign};
 use common::*;
 use sha2::{Digest, Sha256};
 use std::cell::Cell;
@@ -16,7 +16,7 @@ fn fresh(name: &str) -> PathBuf {
 }
 /// Taruh "installer" buatan dan daftar versinya di `d`.
 fn publish(d: &Path, version: &str, data: &[u8]) -> Release {
-    let r = Release { version: version.into(), file: format!("CanCut-Setup-{version}.exe"), size: data.len() as u64, sha256: hex(&Sha256::digest(data)), notes: "Catatan uji".into() };
+    let r = Release { version: version.into(), file: format!("Cucut-Setup-{version}.exe"), size: data.len() as u64, sha256: hex(&Sha256::digest(data)), notes: "Catatan uji".into() };
     std::fs::write(d.join(&r.file), data).unwrap();
     std::fs::write(d.join("pembaruan.json"), sign(&kunci().0, &r).unwrap()).unwrap();
     r
@@ -60,7 +60,7 @@ fn versi_baru_diunduh_dan_dipakai_ulang() {
     for (n, address) in [d.display().to_string(), url.clone()].iter().enumerate() {
         let u = updater(address, d.join(format!("unduhan-{n}")));
         std::fs::create_dir_all(&u.dir).unwrap();
-        std::fs::write(u.dir.join("CanCut-Setup-0.2.0.exe"), b"lama").unwrap();
+        std::fs::write(u.dir.join("Cucut-Setup-0.2.0.exe"), b"lama").unwrap();
         assert_eq!(u.check().unwrap(), Some(r.clone()));
         let last = Cell::new(0.0);
         let f = u.fetch(&r, &|| false, &|p| last.set(p)).unwrap();
