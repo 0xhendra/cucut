@@ -39,8 +39,8 @@ jobs:
           ANDROID_SANDI: ${{ secrets.ANDROID_SANDI }}
         run: |
           # Tanpa kunci tetap, buat.py membuat kunci sementara (APK lama harus dihapus dulu saat memasang yang baru).
+          mkdir -p rahasia
           if [ -n "$ANDROID_P12" ]; then
-            mkdir -p rahasia
             printf '%s' "$ANDROID_P12" | base64 -d > rahasia/android.p12
             printf '%s' "$ANDROID_SANDI" > rahasia/android-sandi.txt
           else
