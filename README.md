@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://github.com/thumanggors/cancut/releases/latest"><img src="docs/gambar/hero-en.png" width="100%" alt="CanCut on Windows and Android, tucked behind a waistband that doubles as a video timeline"></a>
+<a href="https://github.com/thumanggors/cancut/releases/latest"><img src="docs/gambar/logo-cancut.png" width="200" alt="CanCut logo"></a>
 
 # CanCut
 
