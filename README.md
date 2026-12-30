@@ -4,6 +4,8 @@
 
 <a href="https://github.com/thumanggors/cancut/releases/latest"><img src="docs/gambar/unduh-windows.png" width="300" alt="Unduh untuk Windows"></a>&nbsp;&nbsp;<a href="https://github.com/thumanggors/cancut/releases/latest"><img src="docs/gambar/unduh-android.png" width="300" alt="Unduh untuk Android"></a>
 
+<a href="https://discord.gg/YfVKhVfu3c"><img src="docs/gambar/gabung-discord.png" width="300" alt="Gabung di Discord"></a>
+
 <a href="https://github.com/thumanggors/cancut/releases/latest"><img src="https://img.shields.io/github/v/release/thumanggors/cancut?label=rilis&style=flat-square&labelColor=07111C&color=25B8C8" alt="rilis"></a> <a href="https://github.com/thumanggors/cancut/stargazers"><img src="https://img.shields.io/github/stars/thumanggors/cancut?label=bintang&style=flat-square&labelColor=07111C&color=25B8C8" alt="bintang"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/thumanggors/cancut?label=lisensi&style=flat-square&labelColor=07111C&color=25B8C8" alt="lisensi"></a> <a href="https://github.com/thumanggors/cancut/actions/workflows/rilis.yml"><img src="https://img.shields.io/github/actions/workflow/status/thumanggors/cancut/rilis.yml?branch=main&label=build&style=flat-square&labelColor=07111C" alt="build"></a>
 
 [English](README.en.md)
