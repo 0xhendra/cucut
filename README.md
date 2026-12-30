@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="#-unduh">Unduh</a> ·
   <a href="#-fitur">Fitur</a> ·
   <a href="#-kebutuhan-perangkat">Kebutuhan</a> ·
   <a href="#-cara-pakai">Cara pakai</a> ·
@@ -35,6 +36,15 @@ Cucut adalah editor video untuk membuat konten pendek maupun panjang: memotong k
 | 🎵 **Audio** | 72 musik, 71 efek suara, rekam suara, teks menjadi suara |
 | 🤖 **Agent AI** | Tulis ide video, lalu AI pilihanmu menyusun potongan awal |
 | 📤 **Ekspor** | 480p sampai 8K, MP4 atau MOV, H.264 atau HEVC |
+
+## 📦 Unduh
+
+| Platform | Unduh |
+|---|---|
+| 🤖 Android | [**Cucut.apk**](https://github.com/0xhendra/cucut/releases/latest/download/Cucut.apk) |
+| 🪟 Windows | [**Cucut-Setup.exe**](https://github.com/0xhendra/cucut/releases/latest/download/Cucut-Setup.exe) |
+
+Semua versi ada di [halaman Releases](https://github.com/0xhendra/cucut/releases). Installer Windows belum memakai sertifikat penerbit, jadi SmartScreen bisa menampilkan peringatan.
 
 ## 📱 Kebutuhan perangkat
 
