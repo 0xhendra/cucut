@@ -1,5 +1,5 @@
-# Membuat APK Cucut. Jalankan dari tab Actions, lalu unduh hasilnya di bagian Artifacts.
-name: Buat APK Cucut
+# Membuat APK Android dan installer Windows, lalu menerbitkannya di halaman Releases.
+name: Rilis Cucut
 on:
   workflow_dispatch:
   push:
@@ -53,3 +53,49 @@ jobs:
           path: dist/Cucut-*.apk
           compression-level: 0
           if-no-files-found: error
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUSTUP_TOOLCHAIN: 1.101.0
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unduh bahan dari rilis CanCut
+        run: |
+          TAG=$(python3 -c 'import json; print(json.load(open("alat/bahan.json"))["tag"])')
+          gh release download "$TAG" -R thumanggors/cancut -p cancut-bahan.zip -D target
+          python alat/bahan.py buka target/cancut-bahan.zip
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: python installer/buat.py vendor/nsis --tanpa-daftar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cucut-windows
+          path: dist/Cucut-Setup-*.exe
+          compression-level: 0
+          if-no-files-found: error
+
+  terbit:
+    needs: [apk, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: hasil
+          merge-multiple: true
+      - name: Terbitkan rilis
+        run: |
+          mv hasil/Cucut-Setup-*.exe hasil/Cucut-Setup.exe
+          mv hasil/Cucut-*.apk hasil/Cucut.apk
+          gh release create "build-${{ github.run_number }}" hasil/Cucut.apk hasil/Cucut-Setup.exe \
+            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Cucut build ${{ github.run_number }}" \
+            --notes "Build otomatis, belum diuji menyeluruh. Turunan CanCut (GPL-3.0). Sumber FFmpeg: https://github.com/thumanggors/cancut/releases/tag/sumber-ffmpeg-n8.1.4-9.1"
