@@ -96,7 +96,7 @@ jobs:
         run: |
           mv hasil/Hencut-Setup-*.exe hasil/Hencut-Setup.exe
           mv hasil/Hencut-*.apk hasil/Hencut.apk
-          gh release create "build-${{ github.run_number }}" hasil/Hencut.apk hasil/Hencut-Setup.exe \
+          gh release create "hencut-${{ github.run_number }}" hasil/Hencut.apk hasil/Hencut-Setup.exe \
             -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Hencut build ${{ github.run_number }}" \
             --notes "Build otomatis, belum diuji menyeluruh. Turunan CanCut (GPL-3.0). Sumber FFmpeg: https://github.com/thumanggors/cancut/releases/tag/sumber-ffmpeg-n8.1.4-9.1"
