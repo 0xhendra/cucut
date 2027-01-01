@@ -1,9 +1,9 @@
-CanCut memakai komponen berikut. Teks lisensi lengkapnya ada di berkas LISENSI-LENGKAP.txt di folder program.
+Hencut memakai komponen berikut. Teks lisensi lengkapnya ada di berkas LISENSI-LENGKAP.txt di folder program.
 
 PROGRAM DAN MODEL TERPISAH
 
 Windows: FFmpeg n8.1.4 (aa9f7a5289), build GPL dari BtbN/FFmpeg-Builds - GPL-3.0-or-later
-  Dijalankan sebagai program terpisah, tidak digabung ke dalam CanCut. Memuat x264 (GPL-2.0-or-later), x265 (GPL-2.0-or-later), dan pustaka lain yang tercantum di keluaran 'ffmpeg -version'.
+  Dijalankan sebagai program terpisah, tidak digabung ke dalam Hencut. Memuat x264 (GPL-2.0-or-later), x265 (GPL-2.0-or-later), dan pustaka lain yang tercantum di keluaran 'ffmpeg -version'.
   Kode sumber: https://github.com/FFmpeg/FFmpeg/tree/aa9f7a5289 dan resep build https://github.com/BtbN/FFmpeg-Builds
   Siapa pun yang membagikan installer ini juga wajib menyediakan kode sumber FFmpeg versi tersebut.
 Android: FFmpeg 9.1-6 dan pustakanya, build GPL dari paket Termux - GPL-3.0-or-later

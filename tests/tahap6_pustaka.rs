@@ -1,10 +1,10 @@
 //! Pustaka efek, filter, transisi, dan gaya caption. Lembar contohnya disimpan di target/tmp/lembar/.
 mod common;
-use cucut::commands::*;
-use cucut::compositor::Compositor;
-use cucut::export::{Renderer, ensure_effects};
-use cucut::media::Library;
-use cucut::model::*;
+use hencut::commands::*;
+use hencut::compositor::Compositor;
+use hencut::export::{Renderer, ensure_effects};
+use hencut::media::Library;
+use hencut::model::*;
 use common::*;
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -140,7 +140,7 @@ fn semua_filter_berbeda() {
     let mut d = Draw::new(&l);
     let mut p = Project::clone(e.project());
     let base = d.at(&p, 1.0);
-    let cells: Vec<Vec<u8>> = cucut::look::FILTERS
+    let cells: Vec<Vec<u8>> = hencut::look::FILTERS
         .iter()
         .map(|f| {
             p.clip_mut(c).unwrap().filter = Some(Filter { name: f.id.into(), amount: 1.0 });
@@ -149,9 +149,9 @@ fn semua_filter_berbeda() {
         .collect();
     let mut near = vec![];
     for (i, a) in cells.iter().enumerate() {
-        assert!(diff(a, &base) > 1.0, "filter {} tidak terlihat", cucut::look::FILTERS[i].label);
+        assert!(diff(a, &base) > 1.0, "filter {} tidak terlihat", hencut::look::FILTERS[i].label);
         for (j, b) in cells[..i].iter().enumerate() {
-            near.push((diff(a, b), cucut::look::FILTERS[j].label, cucut::look::FILTERS[i].label));
+            near.push((diff(a, b), hencut::look::FILTERS[j].label, hencut::look::FILTERS[i].label));
         }
     }
     near.sort_by(|a, b| a.0.total_cmp(&b.0));

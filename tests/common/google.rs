@@ -1,4 +1,4 @@
-//! Tiruan Google untuk tes: login, kode perangkat, dan folder Cucut di Drive. Tidak menyentuh internet.
+//! Tiruan Google untuk tes: login, kode perangkat, dan folder Hencut di Drive. Tidak menyentuh internet.
 #![allow(dead_code)]
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -97,7 +97,7 @@ impl Google {
     pub fn names(&self, prefix: &str) -> Vec<String> {
         self.lock().files.values().filter(|f| f.name.starts_with(prefix)).map(|f| f.name.clone()).collect()
     }
-    /// Pengguna di browser: buka halaman, setujui, dan ikuti pengalihannya ke Cucut.
+    /// Pengguna di browser: buka halaman, setujui, dan ikuti pengalihannya ke Hencut.
     pub fn browser(url: &str) {
         let (host, path) = url.trim_start_matches("http://").split_once('/').unwrap();
         let mut s = TcpStream::connect(host).unwrap();
@@ -107,7 +107,7 @@ impl Google {
         if let Some(l) = t.lines().find_map(|l| l.strip_prefix("Location: ")) {
             Google::browser(l);
         } else {
-            assert!(t.contains("Kembali ke Cucut"), "{t}");
+            assert!(t.contains("Kembali ke Hencut"), "{t}");
         }
     }
 

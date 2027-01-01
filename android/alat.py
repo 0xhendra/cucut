@@ -1,12 +1,12 @@
 """Lokasi alat Android dan cara memanggil cargo untuk Android. Bawaannya di target/android;
-CUCUT_SDK dan CUCUT_JDK menunjuk ke tempat lain (dipakai GitHub Actions).
+HENCUT_SDK dan HENCUT_JDK menunjuk ke tempat lain (dipakai GitHub Actions).
 Pemakaian langsung: python android/alat.py ABI ARGUMEN_CARGO..."""
 import os, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DASAR = ROOT / "target/android"
-SDK = Path(os.environ.get("CUCUT_SDK") or DASAR / "sdk")
+SDK = Path(os.environ.get("HENCUT_SDK") or DASAR / "sdk")
 API = 29  # Android 10
 BANGUN = SDK / "build-tools/35.0.0"
 JAR = SDK / "platforms/android-35/android.jar"
@@ -15,7 +15,7 @@ TRIPLE = {"arm64-v8a": "aarch64-linux-android", "x86_64": "x86_64-linux-android"
 
 
 def jdk():
-    j = os.environ.get("CUCUT_JDK")
+    j = os.environ.get("HENCUT_JDK")
     return Path(j) / "bin" if j else next((DASAR / "jdk").glob("jdk-*/bin"))
 
 

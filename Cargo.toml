@@ -1,17 +1,17 @@
 [package]
-name = "cucut"
+name = "hencut"
 version = "0.5.0"
 edition = "2024"
-description = "Cucut - editor video desktop"
+description = "Hencut - editor video desktop"
 license = "GPL-3.0-only"
-default-run = "cucut"
+default-run = "hencut"
 
 [lib]
-name = "cucut"
+name = "hencut"
 path = "src/lib.rs"
 
 [[bin]]
-name = "cucut"
+name = "hencut"
 path = "src/main.rs"
 
 [dependencies]

@@ -2,7 +2,7 @@
 //!   rilis kunci KUNCI_RAHASIA KUNCI_PUBLIK          buat pasangan kunci (tidak menimpa yang ada)
 //!   rilis tanda KUNCI_RAHASIA VERSI INSTALLER CATATAN HASIL.json
 use anyhow::{Context, Result, bail, ensure};
-use cucut::update::{Release, hex, release_key, sign, unhex};
+use hencut::update::{Release, hex, release_key, sign, unhex};
 use ring::signature::KeyPair;
 use sha2::{Digest, Sha256};
 use std::path::Path;
@@ -21,7 +21,7 @@ fn main() -> Result<()> {
             let b = std::fs::read(file)?;
             let name = Path::new(file).file_name().context("Nama installer kosong")?.to_string_lossy().into_owned();
             let secret = unhex(&std::fs::read_to_string(secret)?)?;
-            // Pasangan yang salah akan ditolak semua Cucut yang sudah terpasang.
+            // Pasangan yang salah akan ditolak semua Hencut yang sudah terpasang.
             let pair = ring::signature::Ed25519KeyPair::from_pkcs8_maybe_unchecked(&secret).map_err(|e| anyhow::anyhow!("Kunci rahasia tidak valid: {e}"))?;
             ensure!(pair.public_key().as_ref() == release_key(), "Kunci rahasia bukan pasangan assets/kunci-rilis.pub");
             let r = Release { version: version.into(), file: name, size: b.len() as u64, sha256: hex(&Sha256::digest(&b)), notes: std::fs::read_to_string(notes)?.trim().into() };

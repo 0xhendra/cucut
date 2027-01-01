@@ -1,5 +1,5 @@
 """Membuat installer. Pemakaian: python installer/buat.py FOLDER_NSIS [--tanpa-daftar]
-Hasil: dist/Cucut-Setup-<versi>.exe dan dist/pembaruan.json (daftar versi untuk pembaruan otomatis)."""
+Hasil: dist/Hencut-Setup-<versi>.exe dan dist/pembaruan.json (daftar versi untuk pembaruan otomatis)."""
 import hashlib, os, re, subprocess, sys
 from pathlib import Path
 
@@ -12,15 +12,15 @@ versi = re.search(r'^version = "(.+?)"', (root / "Cargo.toml").read_text(encodin
 subprocess.run([sys.executable, root / "alat/lisensi.py"], check=True)
 # Lokasi folder pembuat tidak ikut tertanam di program yang dibagikan.
 home = os.environ.get("CARGO_HOME") or str(Path.home() / ".cargo")
-flags = [f"--remap-path-prefix={Path.home()}=~", f"--remap-path-prefix={home}=cargo", f"--remap-path-prefix={root}=cucut"]
+flags = [f"--remap-path-prefix={Path.home()}=~", f"--remap-path-prefix={home}=cargo", f"--remap-path-prefix={root}=hencut"]
 # Pustaka Visual C++ digabung ke dalam exe: komputer pengguna belum tentu punya VCRUNTIME140.dll.
 flags.append("-Ctarget-feature=+crt-static")
 env = {**os.environ, "CARGO_ENCODED_RUSTFLAGS": "\x1f".join(flags)}
-subprocess.run(["cargo", "build", "--release", "--bin", "cucut"], cwd=root, env=env, check=True)
+subprocess.run(["cargo", "build", "--release", "--bin", "hencut"], cwd=root, env=env, check=True)
 # Pustaka C tetap menanam lokasi kompilasi; nama akun pembuat diganti huruf x sama panjang.
-exe = root / "target/paket/cucut.exe"
+exe = root / "target/paket/hencut.exe"
 exe.parent.mkdir(exist_ok=True)
-data = (root / "target/release/cucut.exe").read_bytes()
+data = (root / "target/release/hencut.exe").read_bytes()
 nama = "\\Users\\" + Path.home().name
 for enc in ("utf-8", "utf-16le"):
     data = data.replace(nama.encode(enc), ("\\Users\\" + "x" * len(Path.home().name)).encode(enc))
@@ -36,9 +36,9 @@ baris += [f'Delete "$INSTDIR\\models\\{m}"' for m in ("modnet.onnx", "yunet.onnx
 baris += [f'Delete "$INSTDIR\\whisper\\{n}"' for n in tambahan]
 daftar = root / "target/hapus.nsh"
 daftar.write_text("\n".join(baris) + "\n", encoding="utf8")
-out = root / "dist" / f"Cucut-Setup-{versi}.exe"
+out = root / "dist" / f"Hencut-Setup-{versi}.exe"
 out.parent.mkdir(exist_ok=True)
-r = subprocess.run([nsis, "/V2", "/INPUTCHARSET", "UTF8", f"/DVERSI={versi}", f"/DAKAR={root}", f"/DEXE={exe}", f"/DCRT={pustaka}", f"/DDAFTAR={daftar}", f"/DHASIL={out}", root / "installer/cucut.nsi"])
+r = subprocess.run([nsis, "/V2", "/INPUTCHARSET", "UTF8", f"/DVERSI={versi}", f"/DAKAR={root}", f"/DEXE={exe}", f"/DCRT={pustaka}", f"/DDAFTAR={daftar}", f"/DHASIL={out}", root / "installer/hencut.nsi"])
 if r.returncode:
     sys.exit(r.returncode)
 if "--tanpa-daftar" in sys.argv:

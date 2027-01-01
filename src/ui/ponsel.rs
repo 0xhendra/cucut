@@ -59,14 +59,13 @@ enum Do {
 type Item = (&'static str, &'static str, Do);
 
 /// Deretan utama, urutannya seperti di aplikasi asli.
-const ROOT: [Item; 17] = [
+const ROOT: [Item; 16] = [
     (ic::SCISSORS, "Edit", Do::Edit),
     (ic::MUSIC_NOTE, "Audio", Do::Tab(Tab::Audio)),
     (ic::TEXT_T, "Teks", Do::Tab(Tab::Text)),
     (ic::SHOOTING_STAR, "Efek", Do::Tab(Tab::Effect)),
     (ic::PICTURE_IN_PICTURE, "Overlay", Do::Overlay),
     (ic::CLOSED_CAPTIONING, "Keterangan", Do::Tab(Tab::Subtitle)),
-    (ic::SPARKLE, "Asisten AI", Do::Tab(Tab::Agent)),
     (ic::CIRCLE_HALF, "Filter", Do::Tab(Tab::Filter)),
     (ic::SLIDERS_HORIZONTAL, "Penyesuaian", Do::Tab(Tab::Adjust)),
     (ic::ARROWS_LEFT_RIGHT, "Transisi", Do::Tab(Tab::Transition)),
@@ -115,7 +114,6 @@ impl App {
         egui::CentralPanel::default().frame(if self.sheet.is_some() { card(&c, 6) } else { egui::Frame::new().fill(c.panel) }).show(ui, |ui| match self.sheet {
             None => {
                 self.timeline(ui);
-                self.assistant(ui);
             }
             Some(s) => {
                 self.sheet_head(ui, s);
@@ -225,23 +223,6 @@ impl App {
             self.toggle_play();
         }
     }
-    /// Tombol bulat Asisten AI di atas timeline.
-    fn assistant(&mut self, ui: &mut egui::Ui) {
-        let c = pal(ui.ctx());
-        let all = ui.max_rect();
-        if all.height() < 150.0 || !self.selection.is_empty() {
-            return;
-        }
-        let r = Rect::from_center_size(all.left_bottom() + vec2(32.0, -32.0), vec2(44.0, 44.0));
-        let resp = ui.interact(r, egui::Id::unique("asisten"), Sense::click());
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Buka Agent AI"));
-        ui.painter().circle(r.center(), 21.0, c.raised, egui::Stroke::new(1.0, c.line));
-        ui.painter().text(r.center(), Align2::CENTER_CENTER, ic::SPARKLE, FontId::proportional(22.0), c.accent);
-        if resp.clicked() {
-            (self.tab, self.sheet) = (Tab::Agent, Some(Sheet::Tools));
-        }
-    }
-
     // ---------- Deretan alat ----------
 
     /// Alat untuk klip yang sedang dipilih.
@@ -358,12 +339,6 @@ impl App {
                         }
                         ui.painter().text(r.center() - vec2(0.0, 11.0), Align2::CENTER_CENTER, icon, FontId::proportional(24.0), col);
                         ui.painter().text(r.center() + vec2(0.0, 14.0), Align2::CENTER_CENTER, label, f, col);
-                        if act == Do::Tab(Tab::Agent) {
-                            // Tanda "AI" kecil di sudut ikon.
-                            let b = Rect::from_center_size(r.center() + vec2(17.0, -22.0), vec2(20.0, 12.0));
-                            ui.painter().rect_filled(b, 4, c.accent);
-                            ui.painter().text(b.center(), Align2::CENTER_CENTER, "AI", FontId::new(9.0, FontFamily::Name("bold".into())), c.on_accent);
-                        }
                         if resp.clicked() {
                             hit = Some((act, on));
                         }
@@ -545,8 +520,6 @@ impl App {
             self.updates.open = false;
         } else if self.export.open {
             self.export.open = false;
-        } else if self.ask_translate {
-            self.ask_translate = false;
         } else if self.confirm_delete.is_some() {
             self.confirm_delete = None;
         } else if self.full {

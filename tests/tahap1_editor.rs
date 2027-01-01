@@ -1,10 +1,10 @@
 mod common;
-use cucut::audio::Mixer;
-use cucut::commands::*;
-use cucut::export::Renderer;
-use cucut::media::Pcm;
-use cucut::model::*;
-use cucut::store::Store;
+use hencut::audio::Mixer;
+use hencut::commands::*;
+use hencut::export::Renderer;
+use hencut::media::Pcm;
+use hencut::model::*;
+use hencut::store::Store;
 use common::*;
 use std::sync::Arc;
 
@@ -135,7 +135,7 @@ fn simpan_otomatis_dan_pulih_setelah_crash() {
     // File utama rusak: cadangan dipakai.
     s2.save(e.snapshot());
     s2.flush();
-    std::fs::write(cucut::store::project_path(&d, "tes"), b"{rusak").unwrap();
+    std::fs::write(hencut::store::project_path(&d, "tes"), b"{rusak").unwrap();
     assert_eq!(s2.load("tes").unwrap(), *e.project());
 }
 

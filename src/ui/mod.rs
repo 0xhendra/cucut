@@ -1,5 +1,4 @@
-//! Tampilan Cucut.
-mod agent_panel;
+//! Tampilan Hencut.
 mod awal;
 mod cards;
 mod cloud;
@@ -24,7 +23,6 @@ pub use awal::Start;
 pub use panels::srt;
 pub use ponsel::Sheet;
 
-use crate::agent::Agent;
 use crate::audio::{Mixer, Player};
 use crate::commands::{ClipPatch, Command, Editor};
 use crate::media::{LibServices, Library};
@@ -69,7 +67,6 @@ pub enum Tab {
     Subtitle,
     Filter,
     Adjust,
-    Agent,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Side {
@@ -136,13 +133,11 @@ pub(crate) enum Msg {
     Media(u64, Result<Media, String>),
     Relink(u64, Result<Media, String>),
     Tracked(u64, Goal, Result<Vec<TrackSample>, String>),
-    Models(Result<Vec<String>, String>),
     Prices,
     Derived { clip: u64, kind: crate::derive::Kind, origin: jobs::Origin, r: Result<Media, String> },
     Frozen { clip: u64, at: Ticks, r: Result<Media, String> },
     Reframed { clip: u64, origin: jobs::Origin, r: Result<Vec<(Ticks, f32, f32)>, String> },
     Spoken(Result<Vec<(Ticks, Media)>, String>),
-    Translated(Result<Vec<(u64, String)>, String>),
     Still(Result<(), String>),
     Login(bool),
     /// Versi baru ditemukan dan sedang diunduh.
@@ -202,8 +197,6 @@ pub struct App {
     pub(crate) tx: Sender<Msg>,
     rx: Receiver<Msg>,
     pub(crate) toast: Option<Toast>,
-    pub agent: Arc<Agent>,
-    pub(crate) agent_ui: agent_panel::AgentUi,
     pub export: dialogs::ExportUi,
     pub(crate) show_settings: bool,
     pub(crate) show_licenses: bool,
@@ -222,9 +215,6 @@ pub struct App {
     pub(crate) data: PathBuf,
     pub(crate) speech: jobs::Speech,
     pub(crate) recorder: Option<(Ticks, crate::record::Recorder)>,
-    pub(crate) translate_to: String,
-    pub(crate) translate_two: bool,
-    pub(crate) ask_translate: bool,
     /// Kalimat yang dicoret di transkrip sebuah klip.
     pub(crate) struck: (u64, BTreeSet<Ticks>),
     pub(crate) updates: updates::Updates,
@@ -270,9 +260,7 @@ impl App {
         let first = editor.lock().unwrap().snapshot();
         let mut app = App {
             p: first,
-            agent: Agent::new(editor.clone(), lib.clone()),
             entries: store.list(),
-            agent_ui: agent_panel::AgentUi::new(&settings),
             export: Default::default(),
             store,
             settings,
@@ -305,9 +293,6 @@ impl App {
             want_scenes: None,
             speech: Default::default(),
             recorder: None,
-            translate_to: "Inggris".into(),
-            translate_two: false,
-            ask_translate: false,
             struck: Default::default(),
             sub: HashMap::new(),
             page: HashMap::new(),
@@ -609,7 +594,7 @@ impl App {
             Want::Media => ("Pilih video, audio, atau gambar", "Media", MEDIA),
             Want::Relink(_) => ("Pilih file pengganti", "Media", MEDIA),
             Want::Lut(_) => ("Pilih LUT", "LUT", &["cube"][..]),
-            Want::Project => ("Buka file proyek", "Proyek Cucut", &["cucut", "json"][..]),
+            Want::Project => ("Buka file proyek", "Proyek Hencut", &["hencut", "json"][..]),
             Want::Start(Start::Photo) => ("Pilih foto", "Foto", PHOTO),
             Want::Start(_) => ("Pilih video atau gambar", "Media", MEDIA),
             Want::Client => ("Pilih file JSON dari Google Cloud", "File JSON", &["json"][..]),
@@ -698,8 +683,6 @@ impl App {
         self.playhead = 0;
         self.tl = Default::default();
         self.tl.fit = true;
-        self.agent.reset();
-        self.agent.state.lock().unwrap().undo_mark = None;
         self.in_project = true;
         self.first_sheet();
         let lost = self.p.media.iter().filter(|m| !std::path::Path::new(&m.path).exists()).count();
@@ -760,14 +743,6 @@ impl App {
                     Ok(v) => self.place_media(v, over),
                     Err(e) => self.fail(e),
                 },
-                Msg::Models(r) => match r {
-                    Ok(v) => {
-                        self.say(format!("{} model tersedia", v.len()));
-                        self.agent_ui.models = v;
-                    }
-                    Err(e) => self.fail(e),
-                },
-                Msg::Prices => {}
                 Msg::Derived { clip, kind, origin, r } => self.derived(clip, kind, origin, r),
                 Msg::Frozen { clip, at, r } => match r {
                     Ok(media) if self.p.clip(clip).is_some() => {
@@ -785,12 +760,10 @@ impl App {
                     Ok(v) => self.place_audio(v),
                     Err(e) => self.fail(e),
                 },
-                Msg::Translated(r) => self.translated(r),
                 Msg::Still(r) => match r {
                     Ok(()) => self.say("Gambar disimpan"),
                     Err(e) => self.fail(e),
                 },
-                Msg::Login(b) => self.agent_ui.logged_in = Some(b),
                 Msg::Updating(v) => self.updates.stage = updates::Stage::Downloading(v),
                 Msg::Code(f, c) => self.show_code(f, c),
                 Msg::Signed(f, r) => self.signed(ctx, f, r),
@@ -970,7 +943,7 @@ impl App {
         }
         ui.horizontal_centered(|ui| {
             ui.add(egui::Image::new((self.logo.id(), vec2(26.0, 26.0))));
-            ui.label(bold("Cucut").size(15.0));
+            ui.label(bold("Hencut").size(15.0));
             ui.menu_button(format!("Menu {}", ic::CARET_DOWN), |ui| {
                 let go = |ui: &mut egui::Ui, l: &str, key: &str| {
                     let r = ui.add(egui::Button::new(l).shortcut_text(key)).clicked();
@@ -1113,7 +1086,7 @@ impl App {
         modal(ctx, "pulihkan").show(ctx, |ui| {
             theme::fit(ui, 420.0);
             ui.heading("Pulihkan proyek?");
-            ui.label(format!("Cucut terakhir kali berhenti mendadak. Proyek \"{}\" ({} klip) masih tersimpan.", p.name, p.clips().count()));
+            ui.label(format!("Hencut terakhir kali berhenti mendadak. Proyek \"{}\" ({} klip) masih tersimpan.", p.name, p.clips().count()));
             ui.add_space(8.0);
             let older = self.store.history(&id).into_iter().next();
             ui.horizontal(|ui| {
@@ -1147,7 +1120,6 @@ impl App {
         self.export_dialog(ctx);
         self.convert_dialog(ctx);
         self.settings_dialog(ctx);
-        self.translate_dialog(ctx);
         self.update_dialog(ctx);
         self.account_dialog(ctx);
         self.home_prompts(ctx);
@@ -1228,7 +1200,6 @@ impl eframe::App for App {
     fn on_exit(&mut self) {
         self.awan.stop();
         self.player.pause();
-        self.agent.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
         if self.in_project {
             self.store.save(self.p.clone());
         }
@@ -1253,14 +1224,14 @@ pub(crate) fn timecode(t: Ticks, fps: u32) -> String {
 
 pub fn launch(o: Options) -> eframe::Result {
     let mut native = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_title("Cucut").with_inner_size([1360.0, 820.0]).with_min_inner_size([1040.0, 640.0]).with_icon(logo()).with_drag_and_drop(true),
+        viewport: egui::ViewportBuilder::default().with_title("Hencut").with_inner_size([1360.0, 820.0]).with_min_inner_size([1040.0, 640.0]).with_icon(logo()).with_drag_and_drop(true),
         ..Default::default()
     };
     crate::compositor::fit_window(&mut native);
-    eframe::run_native("Cucut", native, Box::new(|cc| Ok(Box::new(App::new(cc, o)?))))
+    eframe::run_native("Hencut", native, Box::new(|cc| Ok(Box::new(App::new(cc, o)?))))
 }
 
-/// Logo Cucut milik pengguna.
+/// Logo Hencut milik pengguna.
 fn logo() -> egui::IconData {
     let i = image::load_from_memory(include_bytes!("../../assets/logo.png")).expect("logo tertanam rusak").into_rgba8();
     egui::IconData { width: i.width(), height: i.height(), rgba: i.into_raw() }

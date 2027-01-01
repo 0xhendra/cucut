@@ -1,17 +1,17 @@
-"""Memasang Cucut untuk akun ini, mencobanya, lalu meng-uninstall lagi.
-Pemakaian: python installer/uji.py dist/Cucut-Setup-0.3.0.exe PROYEK_UJI.json [INSTALLER_VERSI_BARU.exe]
-Dengan installer versi baru, pembaruan otomatis ikut diuji dari unduhan sampai Cucut terbuka lagi.
+"""Memasang Hencut untuk akun ini, mencobanya, lalu meng-uninstall lagi.
+Pemakaian: python installer/uji.py dist/Hencut-Setup-0.3.0.exe PROYEK_UJI.json [INSTALLER_VERSI_BARU.exe]
+Dengan installer versi baru, pembaruan otomatis ikut diuji dari unduhan sampai Hencut terbuka lagi.
   python installer/uji.py --terpasang INSTALLER_VERSI_BARU.exe
-menguji pembaruan pada Cucut yang sudah terpasang, tanpa memasang ulang atau menghapus apa pun.
-Berhenti tanpa mengubah apa pun bila Cucut sudah terpasang."""
+menguji pembaruan pada Hencut yang sudah terpasang, tanpa memasang ulang atau menghapus apa pun.
+Berhenti tanpa mengubah apa pun bila Hencut sudah terpasang."""
 import ctypes, json, os, re, subprocess, sys, time, winreg
 from ctypes import wintypes
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Cucut"
-inst = Path(os.environ["LOCALAPPDATA"]) / "Programs/Cucut"
-menu = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Cucut.lnk"
+KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Hencut"
+inst = Path(os.environ["LOCALAPPDATA"]) / "Programs/Hencut"
+menu = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Hencut.lnk"
 
 
 u32 = ctypes.WinDLL("user32")
@@ -22,20 +22,20 @@ k32.CloseHandle.argtypes = [wintypes.HANDLE]
 
 
 def jendela():
-    """Jendela Cucut hasil pasang ini saja; Cucut lain di komputer tidak disentuh."""
+    """Jendela Hencut hasil pasang ini saja; Hencut lain di komputer tidak disentuh."""
     hasil = []
 
     @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
     def cb(h, _):
         judul = ctypes.create_unicode_buffer(100)
         u32.GetWindowTextW(h, judul, 100)
-        if judul.value == "Cucut" and u32.IsWindowVisible(h):
+        if judul.value == "Hencut" and u32.IsWindowVisible(h):
             pid = wintypes.DWORD()
             u32.GetWindowThreadProcessId(h, ctypes.byref(pid))
             p = k32.OpenProcess(0x1000, False, pid.value)
             if p:
                 nama, n = ctypes.create_unicode_buffer(600), wintypes.DWORD(600)
-                if k32.QueryFullProcessImageNameW(p, 0, nama, ctypes.byref(n)) and Path(nama.value) == inst / "cucut.exe":
+                if k32.QueryFullProcessImageNameW(p, 0, nama, ctypes.byref(n)) and Path(nama.value) == inst / "hencut.exe":
                     hasil.append((h, pid.value))
                 k32.CloseHandle(p)
         return True
@@ -75,9 +75,9 @@ def uji_pembaruan(baru, data, env):
     subprocess.run(["cargo", "run", "-q", "--example", "rilis", "--", "tanda", root / "rahasia/kunci-rilis.txt", versi, baru, catatan, baru.with_name("pembaruan.json")], cwd=root, check=True)
     data.mkdir(parents=True, exist_ok=True)
     (data / "settings.json").write_text(json.dumps({"update_url": str(baru.parent)}), encoding="utf8")
-    ikon = Path(os.environ["USERPROFILE"]) / "Desktop/Cucut.lnk"
+    ikon = Path(os.environ["USERPROFILE"]) / "Desktop/Hencut.lnk"
     ada = ikon.exists()
-    p = subprocess.Popen([inst / "cucut.exe"], env=env)
+    p = subprocess.Popen([inst / "hencut.exe"], env=env)
     unduhan = data / "cache/pembaruan" / baru.name
     print("diunduh sendiri:", bool(tunggu(unduhan.exists, 30)))
     lama = tunggu(jendela, 20)
@@ -87,7 +87,7 @@ def uji_pembaruan(baru, data, env):
     time.sleep(1.5)
     klik(lama[0][0], -140, 57)
     try:
-        print("Cucut menutup sendiri, kode", p.wait(20))
+        print("Hencut menutup sendiri, kode", p.wait(20))
     except subprocess.TimeoutExpired:
         u32.PostMessageW(lama[0][0], 0x10, 0, 0)
         print("tombol pasang tidak bekerja")
@@ -113,26 +113,26 @@ def reg():
 
 if sys.argv[1] == "--terpasang":
     d = root / "target/tmp/terpasang-perbarui"
-    ok = uji_pembaruan(Path(sys.argv[2]).resolve(), d, {**os.environ, "CUCUT_DATA": str(d)})
+    ok = uji_pembaruan(Path(sys.argv[2]).resolve(), d, {**os.environ, "HENCUT_DATA": str(d)})
     print("LOLOS" if ok else "GAGAL")
     sys.exit(not ok)
 if inst.exists() or reg():
-    sys.exit("Cucut sudah terpasang di komputer ini; uji dibatalkan.")
+    sys.exit("Hencut sudah terpasang di komputer ini; uji dibatalkan.")
 t = time.time()
 print("pasang: kode", subprocess.run([Path(sys.argv[1]).resolve(), "/S"]).returncode, f"{time.time() - t:.0f} dtk")
 r = reg()
 print("terdaftar:", r and (r["DisplayName"], r["DisplayVersion"], f"{r['EstimatedSize'] // 1024} MB"))
 print("file:", len([f for f in inst.rglob("*") if f.is_file()]), "| menu Start:", menu.exists())
-exe = inst / "cucut.exe"
+exe = inst / "hencut.exe"
 data = root / "target/tmp/terpasang"
-env = {**os.environ, "CUCUT_DATA": str(data)}
+env = {**os.environ, "HENCUT_DATA": str(data)}
 print("versi:", subprocess.run([exe, "--version"], capture_output=True, text=True).stdout.strip())
 hasil = root / "target/tmp/terpasang-hasil.mp4"
 e = subprocess.run([exe, "ekspor", Path(sys.argv[2]).resolve(), hasil, "--ukuran", "720"], capture_output=True, text=True, encoding="utf8", env=env)
 print("ekspor dari hasil pasang: kode", e.returncode, e.stderr[-200:] if e.returncode else f"{hasil.stat().st_size // 1024} KB")
 w = subprocess.run([sys.executable, root / "alat/jendela.py", exe, data], capture_output=True, text=True, env=env)
 print("jendela:", w.stdout.strip().replace("\n", "; "))
-perbarui = uji_pembaruan(Path(sys.argv[3]).resolve(), root / "target/tmp/terpasang-perbarui", {**os.environ, "CUCUT_DATA": str(root / "target/tmp/terpasang-perbarui")}) if len(sys.argv) > 3 else True
+perbarui = uji_pembaruan(Path(sys.argv[3]).resolve(), root / "target/tmp/terpasang-perbarui", {**os.environ, "HENCUT_DATA": str(root / "target/tmp/terpasang-perbarui")}) if len(sys.argv) > 3 else True
 # _?= membuat uninstaller berjalan di tempat sehingga bisa ditunggu; karena itu ia tidak bisa menghapus dirinya sendiri.
 u = subprocess.run(f'"{inst}\\uninstall.exe" /S _?={inst}').returncode
 sisa = [str(f.relative_to(inst)) for f in inst.rglob("*")] if inst.exists() else []

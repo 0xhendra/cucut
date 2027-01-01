@@ -1,39 +1,15 @@
-# Ikut membantu Cucut
+# Panduan Kontribusi
 
-## Melaporkan bug
+## Melaporkan masalah
+Buka [issue baru](https://github.com/0xhendra/cucut/issues/new) dan sertakan:
+- tipe perangkat serta versi Android atau Windows,
+- versi Hencut,
+- langkah untuk memunculkan masalah, beserta tangkapan layar bila ada.
 
-Buka [issue baru](https://github.com/thumanggors/cucut/issues/new) dan sertakan:
+## Mengirim perubahan
+1. Fork repositori ini dan buat cabang baru.
+2. Buat satu perubahan per pull request.
+3. Jalankan `cargo test` sebelum mengirim.
+4. Jelaskan apa yang berubah dan alasannya.
 
-- versi Cucut, serta versi Windows atau model HP dan versi Android
-- langkah sampai masalahnya muncul, dan apa yang seharusnya terjadi
-- tangkapan layar atau pesan errornya
-
-Jangan lampirkan API key atau video pribadi.
-
-## Mengubah kode
-
-Untuk perubahan besar, buka issue dulu supaya arahnya disepakati sebelum Anda menulis kode.
-
-Anda membutuhkan Windows, Git, Python 3.12, Rust, dan [GitHub CLI](https://cli.github.com).
-
-```bash
-git clone https://github.com/thumanggors/cucut.git
-cd cucut
-```
-
-FFmpeg, whisper, dan model tidak disimpan di git. Nama rilisnya tercatat sebagai `tag` di `alat/bahan.json`; ganti `TAG` di bawah dengan nilai itu:
-
-```bash
-gh release download TAG -R thumanggors/cucut -p cucut-bahan.zip -D target
-python alat/bahan.py buka target/cucut-bahan.zip
-cargo run --release
-```
-
-Sebelum mengirim pull request, jalankan tes yang berkaitan, misalnya:
-
-```bash
-cargo test --lib
-cargo test --test tahap1_editor
-```
-
-Daftar tes lengkap ada di [catatan pengembangan](docs/PENGEMBANGAN.md). Satu pull request sebaiknya berisi satu perubahan. Kode yang Anda kirim akan berlisensi GPL-3.0, sama seperti proyek ini.
+Kontribusi dirilis dengan lisensi [GPL-3.0](LICENSE).

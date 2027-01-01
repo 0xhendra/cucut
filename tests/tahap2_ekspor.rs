@@ -1,6 +1,6 @@
 mod common;
-use cucut::commands::*;
-use cucut::export::*;
+use hencut::commands::*;
+use hencut::export::*;
 use common::*;
 use serde_json::json;
 use std::sync::Arc;
@@ -147,18 +147,18 @@ fn video_yang_masih_disimpan_kamera_ditunggu() {
         std::thread::sleep(std::time::Duration::from_secs(3));
         std::fs::write(g, rest).unwrap();
     });
-    let m = cucut::media::probe(&f);
+    let m = hencut::media::probe(&f);
     camera.join().unwrap();
-    assert!((cucut::model::secs(m.unwrap().duration) - 5.0).abs() < 0.1);
+    assert!((hencut::model::secs(m.unwrap().duration) - 5.0).abs() < 0.1);
     // File lama yang memang terpotong: langsung ditolak, dan alasannya jelas.
     std::fs::write(&f, part).unwrap();
     std::fs::File::options().write(true).open(&f).unwrap().set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(3600)).unwrap();
     let t = std::time::Instant::now();
-    let e = cucut::media::probe(&f).unwrap_err().to_string();
+    let e = hencut::media::probe(&f).unwrap_err().to_string();
     assert!(t.elapsed().as_secs() < 3 && e.contains("belum selesai disimpan"), "{e}");
     // Bukan media: alasan dari FFmpeg ikut ditampilkan, tanpa lokasi file.
     let t = dir("media").join("uji-bukan-media.mp4");
     std::fs::write(&t, "ini bukan video ".repeat(200)).unwrap();
-    let e = cucut::media::probe(&t).unwrap_err().to_string();
+    let e = hencut::media::probe(&t).unwrap_err().to_string();
     assert!(e.contains("Invalid data") && !e.contains("target"), "{e}");
 }

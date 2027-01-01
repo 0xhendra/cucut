@@ -1,4 +1,4 @@
-//! Daftar perintah editor. Antarmuka dan Agent AI memakai perintah yang sama,
+//! Daftar perintah editor. Antarmuka memakai perintah ini,
 //! dan semuanya lewat satu pintu (`Editor::apply`) sehingga selalu bisa di-undo.
 use crate::model::*;
 use anyhow::{Result, anyhow, bail};
@@ -324,67 +324,6 @@ pub enum Command {
     Rename { name: String },
     #[serde(skip_deserializing)]
     Batch { label: String, commands: Vec<Command>, atomic: bool },
-}
-
-/// Perintah yang boleh dipakai agent: nama, kegunaan, contoh.
-pub const AGENT_COMMANDS: &[(&str, &str, &str)] = &[
-    ("set_canvas", "Atur rasio (16:9, 9:16, 1:1, 4:3, 3:4, 4:5, 2:1, 1.85:1, 2.35:1, 21:9, atau ukuran lain seperti 1080:1350) atau follow:true untuk mengikuti klip pertama, fps (24/25/30/50/60), warna latar, dan background_blur 0..1 (isi tepi kosong dengan gambar buram).", r#"{"cmd":"set_canvas","ratio":"9:16","fps":30,"background_blur":0.6}"#),
-    ("add_clip", "Taruh media di timeline. in/out = potongan sumber (detik). Tanpa start: disambung di akhir track utama; musik/audio mulai dari 0.", r#"{"cmd":"add_clip","media":3,"start":0,"in":1.5,"out":6}"#),
-    ("move_clip", "Pindahkan klip ke waktu lain.", r#"{"cmd":"move_clip","clip":7,"start":4.2}"#),
-    ("trim_clip", "Geser tepi klip (edge start/end) ke waktu timeline `to`. ripple menutup celah.", r#"{"cmd":"trim_clip","clip":7,"edge":"end","to":8.0,"ripple":true}"#),
-    ("split_clip", "Potong klip pada waktu timeline `at`.", r#"{"cmd":"split_clip","clip":7,"at":3.0}"#),
-    ("delete_clips", "Hapus klip; ripple menutup celahnya.", r#"{"cmd":"delete_clips","clips":[7],"ripple":true}"#),
-    ("arrange_clips", "Susun klip video berurutan tanpa celah mulai dari `start`.", r#"{"cmd":"arrange_clips","clips":[9,7,8],"start":0}"#),
-    ("merge_clips", "Sambung klip-klip di satu track tanpa celah; potongan dari rekaman yang sama disatukan lagi.", r#"{"cmd":"merge_clips","clips":[7,8]}"#),
-    ("split_screen", "Tampilkan beberapa klip video sekaligus dalam satu layar. layout: two_h, two_v, three_h, three_v, one_two, two_one, four, six, nine, corner.", r#"{"cmd":"split_screen","clips":[7,8],"layout":"two_h"}"#),
-    ("group_clips", "Jadikan beberapa klip satu klip gabungan.", r#"{"cmd":"group_clips","clips":[7,8]}"#),
-    ("close_gaps", "Rapatkan semua celah di satu track.", r#"{"cmd":"close_gaps","track":1}"#),
-    ("remove_silence", "Buang bagian hening dari klip yang punya suara dan rapatkan.", r#"{"cmd":"remove_silence","clip":7,"threshold_db":-38,"min_silence":0.6}"#),
-    ("add_text", "Tambah teks/judul. x,y: 0,0 = tengah, y 0.35 = bawah. size = bagian tinggi kanvas.", r#"{"cmd":"add_text","text":"Judul","start":0,"duration":3,"y":-0.3,"style":{"size":0.09,"bold":true}}"#),
-    ("add_subtitles", "Tambah subtitle dari teks yang kamu tulis sendiri (waktu timeline).", r#"{"cmd":"add_subtitles","items":[{"start":0.5,"end":2.4,"text":"Halo semua"}]}"#),
-    ("auto_subtitle", "Buat subtitle otomatis dari ucapan di klip (transkrip lokal). clips kosong = semua klip bersuara di track video.", r#"{"cmd":"auto_subtitle","clips":[]}"#),
-    ("set_text", "Ubah isi atau gaya teks.", r#"{"cmd":"set_text","clip":12,"set":{"text":"Baru","color":[255,220,80]}}"#),
-    ("set_transition", "Transisi di awal klip. Pilih `kind` dari daftar NAMA TRANSISI.", r#"{"cmd":"set_transition","clip":8,"kind":"dissolve","duration":0.6}"#),
-    ("set_clip", "Ubah properti klip: volume, muted, fade_in, fade_out, video_fade_in, video_fade_out, speed (0.1..100), x, y, scale, rotation, opacity, flip_h, flip_v, crop, color {exposure,brightness,contrast,saturation,brilliance,temperature,tint,hue,highlights,shadows,sharpen,vignette,fade,grain,hdr} (-1..1), denoise_audio, stabilize, motion_blur, skin, skin_bright, skin_tone, blend, filter {name,amount}, fx [{kind,amount,speed}] (maks 4), anim_in/anim_out/anim_loop {kind,duration}, sound {voice,pitch,vocals,eq,level,enhance}. Nama filter dan fx ada di daftar NAMA FILTER dan NAMA EFEK (body_* hanya untuk video yang ada orangnya). anim: fade, slide_left, slide_right, slide_up, slide_down, zoom_in, zoom_out, spin, bounce, blur, typewriter (teks); anim_loop: pulse, sway, float, shake, rotate, heartbeat.", r#"{"cmd":"set_clip","clip":10,"set":{"volume":0.25,"filter":{"name":"sinema","amount":0.7},"anim_in":{"kind":"zoom_in","duration":0.5}}}"#),
-    ("add_adjustment", "Lapisan penyesuaian: filter, warna, atau efek untuk semua gambar di rentang waktu itu. Isi set sama dengan set_clip.", r#"{"cmd":"add_adjustment","start":0,"duration":10,"set":{"filter":{"name":"film_hangat","amount":0.6}}}"#),
-    ("auto_color", "Perbaiki terang dan keseimbangan warna klip secara otomatis.", r#"{"cmd":"auto_color","clip":7}"#),
-    ("match_color", "Samakan warna klip dengan klip acuan.", r#"{"cmd":"match_color","clip":8,"reference":7}"#),
-    ("add_beats", "Cari ketukan musik di sebuah klip dan jadikan penanda timeline.", r#"{"cmd":"add_beats","clip":10}"#),
-    ("cut_to_beat", "Pendekkan klip-klip di satu track agar pergantiannya jatuh di penanda ketukan (jalankan add_beats dulu).", r#"{"cmd":"cut_to_beat","track":1}"#),
-    ("duck", "Kecilkan musik saat ada ucapan di klip lain. level = volume saat ada ucapan (0..1).", r#"{"cmd":"duck","clip":10,"level":0.25}"#),
-    ("set_keyframe", "Animasikan x, y, scale, rotation, opacity, volume, atau warna (exposure, brightness, contrast, saturation, temperature, tint, hue) pada waktu timeline `at`. ease: linear, smooth, in, out, cubic, bounce, back, elastic, hold.", r#"{"cmd":"set_keyframe","clip":7,"prop":"scale","at":0,"value":1.0}"#),
-];
-
-/// Nama filter, efek, transisi, dan sorotan kata yang boleh dipakai agent.
-pub fn agent_names() -> String {
-    let filters: Vec<&str> = crate::look::FILTERS.iter().map(|f| f.id).collect();
-    let fx: Vec<String> = FxKind::ALL.iter().map(|k| k.id()).collect();
-    let tr: Vec<String> = TransitionKind::ALL.iter().map(|k| k.id()).collect();
-    let words: Vec<String> = WordFx::ALL.iter().map(|k| k.id()).collect();
-    format!("NAMA FILTER: {}\nNAMA EFEK: {}\nNAMA TRANSISI: {}\nSOROTAN KATA (style.word, butuh style.highlight [r,g,b]): {}", filters.join(", "), fx.join(", "), tr.join(", "), words.join(", "))
-}
-
-pub fn agent_allowed(name: &str) -> bool {
-    AGENT_COMMANDS.iter().any(|c| c.0 == name)
-}
-
-/// Baca satu perintah dari agent. Yang tidak terdaftar ditolak.
-pub fn parse_agent_command(v: &Value) -> Result<Command> {
-    let name = v.get("cmd").and_then(|c| c.as_str()).ok_or_else(|| anyhow!("Perintah tanpa \"cmd\""))?;
-    if !agent_allowed(name) {
-        bail!("Perintah \"{name}\" tidak terdaftar untuk agent");
-    }
-    let cmd: Command = serde_json::from_value(v.clone()).map_err(|e| anyhow!("Isi perintah \"{name}\" tidak sesuai: {e}"))?;
-    let set: Option<&ClipPatch> = match &cmd {
-        Command::SetClip { set, .. } => Some(set),
-        Command::AddAdjustment { set, .. } => Some(set),
-        _ => None,
-    };
-    // LUT menunjuk file di perangkat ini; hanya pengguna yang boleh memilihnya.
-    if set.is_some_and(|s| matches!(s.lut, Some(Some(_)))) {
-        bail!("Agent tidak boleh memilih file LUT");
-    }
-    Ok(cmd)
 }
 
 struct Undo {

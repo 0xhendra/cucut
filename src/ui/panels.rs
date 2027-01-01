@@ -19,11 +19,10 @@ pub(super) const TABS: [(Tab, &str, &str); 10] = [
     (Tab::Subtitle, ic::CLOSED_CAPTIONING, "Subtitle"),
     (Tab::Filter, ic::CIRCLE_HALF, "Filter"),
     (Tab::Adjust, ic::SLIDERS_HORIZONTAL, "Penyesuaian"),
-    (Tab::Agent, ic::SPARKLE, "Agent AI"),
 ];
 /// Letak "Rekam suara" di tab Audio dan "Cari" di tab Subtitle.
 pub(super) const AUDIO_RECORD: usize = 5;
-pub(super) const FIND: usize = 8;
+pub(super) const FIND: usize = 7;
 const FX_GROUPS: [(&str, &[FxKind]); 13] = {
     use FxKind::*;
     [
@@ -102,10 +101,9 @@ impl App {
             Tab::Sticker => STICKER_GROUPS.to_vec(),
             Tab::Effect => FX_GROUPS.iter().map(|g| g.0).collect(),
             Tab::Transition => TR_GROUPS.iter().map(|g| g.0).collect(),
-            Tab::Subtitle => vec!["Otomatis", "Daftar", "Gaya", "Gaya kata", "Terjemahan", "Edit lewat teks", "Lirik", "Rapikan ucapan", "Cari"],
+            Tab::Subtitle => vec!["Otomatis", "Daftar", "Gaya", "Gaya kata", "Edit lewat teks", "Lirik", "Rapikan ucapan", "Cari"],
             Tab::Filter => filter_groups(),
             Tab::Adjust => vec!["Lapisan", "LUT"],
-            Tab::Agent => vec![],
         };
         let sub = if subs.is_empty() { 0 } else { self.subnav(ui, &subs) };
         egui::CentralPanel::default().frame(egui::Frame::new().inner_margin(egui::Margin { left: 10, right: 8, top: 10, bottom: 6 })).show(ui, |ui| {
@@ -123,7 +121,6 @@ impl App {
                 Tab::Subtitle => self.subtitle_tab(ui, sub),
                 Tab::Filter => self.filter_tab(ui, subs[sub]),
                 Tab::Adjust => self.adjust_tab(ui, sub),
-                Tab::Agent => self.agent_tab(ui),
             }
         });
     }
@@ -529,10 +526,9 @@ impl App {
                 let v: Vec<Card> = (0..TEXTS.len()).filter(|i| TEXTS[*i].group == group).map(Card::Subtitle).collect();
                 self.placing_grid(ui, hint, &v);
             }
-            4 => self.subtitle_translate(ui),
-            5 => self.transcript_edit(ui),
-            6 => self.lyrics_tab(ui),
-            7 => self.clutter_tab(ui),
+            4 => self.transcript_edit(ui),
+            5 => self.lyrics_tab(ui),
+            6 => self.clutter_tab(ui),
             _ => self.find_tab(ui),
         }
     }
@@ -555,31 +551,6 @@ impl App {
         }
         ui.separator();
         self.caption_files(ui);
-    }
-    fn subtitle_translate(&mut self, ui: &mut egui::Ui) {
-        let c = pal(ui.ctx());
-        let n = self.subtitles().len();
-        ui.label(RichText::new("Diterjemahkan oleh AI yang Anda hubungkan di tab Agent AI. Hanya teks subtitle yang dikirim, setelah Anda izinkan.").color(c.dim));
-        ui.horizontal(|ui| {
-            ui.label("Ke bahasa");
-            egui::ComboBox::from_id_salt("bahasa-tujuan").selected_text(&self.translate_to).show_ui(ui, |ui| {
-                for l in crate::translate::LANGUAGES {
-                    ui.selectable_value(&mut self.translate_to, l.to_string(), l);
-                }
-            });
-        });
-        ui.checkbox(&mut self.translate_two, "Tampilkan dua bahasa");
-        let cl = self.client();
-        self.check_provider();
-        let ready = self.ready(&cl);
-        if wide(ui, n > 0 && ready, "Terjemahkan subtitle") {
-            self.ask_translate = true;
-        }
-        if n == 0 {
-            ui.label(RichText::new("Belum ada subtitle untuk diterjemahkan.").color(c.dim));
-        } else if !ready && ui.button("Hubungkan AI").clicked() {
-            self.tab = Tab::Agent;
-        }
     }
     /// Memotong video dengan mencoret kalimat yang tidak dipakai.
     fn transcript_edit(&mut self, ui: &mut egui::Ui) {

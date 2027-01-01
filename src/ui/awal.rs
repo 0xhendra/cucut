@@ -1,4 +1,4 @@
-//! Tampilan awal: spanduk, kotak Agent AI, kartu alat, dan proyek. Semua gambarnya dibuat dari kode.
+//! Tampilan awal: spanduk, kartu alat, dan proyek. Semua gambarnya dibuat dari kode.
 //! Tiap kartu membuka fitur yang memang ada: pilih video, masuk timeline, lalu panelnya terbuka.
 use super::cloud::Shelf;
 use super::home::fill_cover;
@@ -15,7 +15,6 @@ use std::path::PathBuf;
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Start {
     Photo,
-    Agent,
     Tool(usize),
 }
 #[derive(Clone, Copy)]
@@ -45,7 +44,7 @@ const TOOLS: &[Tool] = &[
     t("Video vertikal", "Bingkai mengikuti orang", ic::DEVICE_MOBILE, Place::Vertical, true, [0x0C9BE0, 0x39D0E8]),
     t("Potong per adegan", "Klip terbagi otomatis", ic::SCISSORS, Place::Scenes, true, [0x1D8F9E, 0x7FE0D0]),
     t("Teks jadi suara", "Tulis, lalu dibacakan", ic::SPEAKER_HIGH, Place::Tab(Tab::Audio, 4), false, [0x1C66C9, 0x4FB0F0]),
-    t("Edit lewat teks", "Coret kalimat, klip terpotong", ic::TEXT_STRIKETHROUGH, Place::Tab(Tab::Subtitle, 5), true, [0x3C4FD0, 0x6FA5F5]),
+    t("Edit lewat teks", "Coret kalimat, klip terpotong", ic::TEXT_STRIKETHROUGH, Place::Tab(Tab::Subtitle, 4), true, [0x3C4FD0, 0x6FA5F5]),
     t("Gaya caption", "52 gaya siap pakai", ic::TEXT_AA, Place::Tab(Tab::Subtitle, 2), true, [0xE06A3C, 0xF5B95A]),
     t("Efek", "120 efek video", ic::STAR_FOUR, Place::Tab(Tab::Effect, 0), true, [0x8A3FD0, 0xE07AD8]),
     t("Filter", "118 warna suasana", ic::CIRCLE_HALF, Place::Tab(Tab::Filter, 0), true, [0x2C8F6A, 0x9ADf8E]),
@@ -54,11 +53,10 @@ const TOOLS: &[Tool] = &[
     t("Rekam suara", "Narasi dari mikrofon", ic::MICROPHONE, Place::Tab(Tab::Audio, super::panels::AUDIO_RECORD), false, [0xC04848, 0xF09A70]),
     t("Kecepatan", "Lambat, cepat, atau kurva", ic::GAUGE, Place::Side(Side::Speed, 0), true, [0x3A6EA5, 0x8FD3F4]),
     t("Lacak objek", "Teks mengikuti gerakan", ic::CROSSHAIR, Place::Side(Side::Picture, 0), true, [0x4A5A80, 0x9FB8E8]),
-    t("Terjemahan", "Subtitle dua bahasa", ic::TRANSLATE, Place::Tab(Tab::Subtitle, 4), true, [0x207F9F, 0x74D8C8]),
     t("Stiker", "Emoji dan bentuk", ic::STICKER, Place::Tab(Tab::Sticker, 0), true, [0xE0A030, 0xF8E080]),
     t("Contoh teks", "Lebih dari 200 judul", ic::TEXT_T, Place::Tab(Tab::Text, 1), true, [0x5548C8, 0xB79CF5]),
     t("Musik dan efek suara", "Bebas dipakai di mana pun", ic::MUSIC_NOTES, Place::Tab(Tab::Audio, 1), false, [0x127A6C, 0x6FE0B8]),
-    t("Lirik otomatis", "Kata menyala ikut lagu", ic::MICROPHONE_STAGE, Place::Tab(Tab::Subtitle, 6), true, [0xB03A78, 0xF59AB8]),
+    t("Lirik otomatis", "Kata menyala ikut lagu", ic::MICROPHONE_STAGE, Place::Tab(Tab::Subtitle, 5), true, [0xB03A78, 0xF59AB8]),
     t("Bentuk tubuh", "Pinggang, bahu, dan kaki", ic::PERSON, Place::Side(Side::Picture, 4), true, [0x3E6E8E, 0xA6CCE0]),
     t("Ubah format", "Video atau suara, banyak file", ic::ARROWS_CLOCKWISE, Place::Convert(false), false, [0x2D6A9F, 0x86C5F0]),
     t("Perkecil video", "Pas untuk WhatsApp dan email", ic::ARROWS_IN, Place::Convert(true), false, [0x8F5A2A, 0xF0B878]),
@@ -137,7 +135,6 @@ fn paint(key: &str) -> egui::ColorImage {
     match key {
         "malam" => make(720, 420, &night),
         "spanduk" => make(256, 48, &|u, v| blend(&[(0.0, 0.2, 0x74DBE0), (0.22, 0.9, 0x43D2E4), (0.45, 1.1, 0x00B2DE), (0.56, -0.1, 0x9CCFD8), (0.75, 0.9, 0x22B8D2), (0.86, 0.6, 0x35C3BF), (1.0, 0.3, 0x18A6CC)], u, v)),
-        "agent" => make(96, 48, &|u, v| blend(&[(0.0, 0.0, 0x0A6470), (0.5, 0.4, 0x0C7F8E), (1.0, 1.0, 0x0A4A57), (0.1, 1.0, 0x0F7482)], u, v)),
         "masuk" => make(128, 8, &|u, v| blend(&[(0.0, 0.5, 0xF7D6F7), (0.45, 0.5, 0xA9EFFB), (0.75, 0.5, 0x5CEBF5), (1.0, 0.5, 0x7DF5CE)], u, v)),
         "kaca" => make(4, 64, &|_, v| mix(rgb(0xBFD1E6), rgb(0xF0F3F8), v)),
         name => {
@@ -230,7 +227,6 @@ impl App {
         self.selection = first.into_iter().collect();
         self.tl.fit = true;
         match s {
-            Start::Agent => self.open_place(Place::Tab(Tab::Agent, 0)),
             Start::Photo => {
                 // Kanvas mengikuti bentuk fotonya.
                 self.set_ratio(None);
@@ -272,37 +268,6 @@ impl App {
 
     // ---------- Bagian bersama ----------
 
-    /// Kotak ide: ketik, pilih videonya, lalu Agent AI terbuka dengan ide itu.
-    fn agent_box(&mut self, ui: &mut egui::Ui, size: Vec2) {
-        let (r, _) = ui.allocate_exact_size(size, Sense::hover());
-        let tex = self.art(ui.ctx(), "agent");
-        fill_cover(ui.painter(), r, 10.0, &tex);
-        let p = ui.painter().clone();
-        p.text(r.min + vec2(16.0, 21.0), Align2::LEFT_CENTER, ic::SPARKLE, FontId::proportional(18.0), color(0x5CEBF5));
-        p.text(r.min + vec2(42.0, 21.0), Align2::LEFT_CENTER, "Agent AI", FontId::proportional(14.5), Color32::WHITE);
-        let mut head = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(r.min + vec2(14.0, 40.0), vec2(r.width() - 24.0, 26.0))));
-        head.add(egui::Label::new(bold("Tulis ide, AI menyusun").italics().size(18.0).color(Color32::WHITE)).truncate().selectable(false));
-        let field = Rect::from_min_max(pos2(r.left() + 12.0, r.bottom() - 50.0), r.max - vec2(12.0, 12.0));
-        p.rect_filled(field, 8, Color32::from_white_alpha(38));
-        let mut ui = ui.new_child(egui::UiBuilder::new().max_rect(field.shrink2(vec2(10.0, 4.0))).layout(egui::Layout::right_to_left(egui::Align::Center)));
-        let can = !self.agent_ui.idea.trim().is_empty();
-        let go = ui.add_enabled(can, egui::Button::new(RichText::new(ic::ARROW_UP).size(15.0).color(Color32::WHITE)).fill(Color32::from_white_alpha(60)).corner_radius(14).min_size(vec2(28.0, 28.0)));
-        go.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, can, "Mulai dengan Agent AI"));
-        let w = ui.available_width();
-        let e = ui.add(
-            egui::TextEdit::singleline(&mut self.agent_ui.idea)
-                .desired_width(w)
-                .frame(egui::Frame::NONE)
-                .background_color(Color32::TRANSPARENT)
-                .text_color(Color32::WHITE)
-                .hint_text(RichText::new("Tulis ide atau tugas").color(Color32::from_white_alpha(150))),
-        );
-        e.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Ide untuk Agent AI"));
-        let enter = e.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-        if can && (go.on_hover_text("Pilih videonya, lalu periksa ide dan izinnya").clicked() || enter) {
-            self.start(Start::Agent);
-        }
-    }
     /// Kartu alat berikon.
     fn tool_card(&mut self, ui: &mut egui::Ui, i: usize, size: Vec2) {
         let c = pal(ui.ctx());
@@ -379,9 +344,7 @@ impl App {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 14.0;
-                let agent = (w * 0.27).max(218.0);
-                let one = (w - agent - 4.0 * 14.0) / 4.0;
-                self.agent_box(ui, vec2(agent, 122.0));
+                let one = (w - 3.0 * 14.0) / 4.0;
                 for i in 0..4 {
                     self.tool_card(ui, i, vec2(one, 122.0));
                 }
@@ -430,7 +393,7 @@ impl App {
         let c = pal(ui.ctx());
         ui.horizontal(|ui| {
             ui.add(egui::Image::new((self.logo.id(), vec2(26.0, 26.0))));
-            ui.label(bold("Cucut").size(16.0));
+            ui.label(bold("Hencut").size(16.0));
         });
         ui.add_space(4.0);
         egui::Frame::new().fill(c.panel).corner_radius(10).inner_margin(6).show(ui, |ui| {
@@ -469,10 +432,7 @@ impl App {
         if item(ui, at == Shelf::Here, ic::HOUSE, "Beranda", "Rak Beranda".into()) {
             self.go(Shelf::Here);
         }
-        rule(ui, "Buat dengan AI");
-        if item(ui, at == Shelf::Lab, ic::SPARKLE, "Lab AI", "Rak Lab AI".into()) {
-            self.go(Shelf::Lab);
-        }
+        rule(ui, "Alat cepat");
         for i in ["Subtitle otomatis", "Teks jadi suara", "Edit lewat teks"].map(tool) {
             if item(ui, false, TOOLS[i].icon, TOOLS[i].name, format!("Mulai {}", TOOLS[i].name)) {
                 self.start(Start::Tool(i));
@@ -484,28 +444,6 @@ impl App {
                 self.go(s);
             }
         }
-    }
-
-    /// Semua alat yang memakai AI, dengan kotak ide di atasnya.
-    pub(crate) fn lab_shelf(&mut self, ui: &mut egui::Ui) {
-        let small = self.small;
-        let c = pal(ui.ctx());
-        egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
-            super::theme::reveal(ui);
-            let w = ui.available_width() - 6.0;
-            ui.label(bold("Lab AI").size(17.0));
-            self.agent_box(ui, vec2(if small { w } else { w.min(560.0) }, 130.0));
-            ui.label(RichText::new("Subtitle, hapus latar, dan bingkai otomatis bekerja di perangkat ini. Agent AI dan terjemahan memakai layanan AI yang Anda hubungkan, setelah Anda izinkan.").color(c.dim).small());
-            ui.add_space(4.0);
-            let v = ["Subtitle otomatis", "Hapus latar", "Video vertikal", "Potong per adegan", "Edit lewat teks", "Terjemahan", "Lacak objek", "Teks jadi suara"].map(tool);
-            let n = if small { 2 } else { ((w + 14.0) / 214.0).floor().max(1.0) as usize };
-            let gap = if small { 10.0 } else { 14.0 };
-            ui.spacing_mut().item_spacing = vec2(gap, gap);
-            let one = (w - gap * (n as f32 - 1.0)) / n as f32;
-            for row in v.chunks(n) {
-                ui.horizontal(|ui| row.iter().for_each(|i| self.tool_card(ui, *i, vec2(one, 122.0))));
-            }
-        });
     }
 
     // ---------- HP ----------
@@ -560,7 +498,7 @@ impl App {
                 self.phone_recent(ui, w);
                 ui.add_space(12.0);
 
-                let grid = ["Potong per adegan", "Retouch", "Agent AI", "Filter", "Rekam suara", "Video vertikal", "Efek", "Subtitle otomatis", "Edit lewat teks", "Hapus latar", "Teks jadi suara", "Cloud", "Transisi", "Gaya caption", "Stiker", "Kecepatan", "Lacak objek", "Terjemahan", "Contoh teks", "Musik dan efek suara", "Lirik otomatis", "Bentuk tubuh", "Ubah format", "Perkecil video"];
+                let grid = ["Potong per adegan", "Retouch", "Filter", "Rekam suara", "Video vertikal", "Efek", "Subtitle otomatis", "Edit lewat teks", "Hapus latar", "Teks jadi suara", "Cloud", "Transisi", "Gaya caption", "Stiker", "Kecepatan", "Lacak objek", "Contoh teks", "Musik dan efek suara", "Lirik otomatis", "Bentuk tubuh", "Ubah format", "Perkecil video"];
                 let one = w / 3.0;
                 for row in grid.chunks(3) {
                     let (r, _) = ui.allocate_exact_size(vec2(w, 86.0), Sense::hover());
@@ -571,7 +509,6 @@ impl App {
                             ui.painter().rect_filled(r.shrink(3.0), 12, c.raised);
                         }
                         let icon = match *name {
-                            "Agent AI" => ic::SPARKLE,
                             "Cloud" => ic::CLOUD,
                             n => TOOLS[tool(n)].icon,
                         };
@@ -579,7 +516,6 @@ impl App {
                         centered(ui.painter(), Rect::from_min_max(pos2(r.left() + 4.0, r.top() + 49.0), r.max - vec2(4.0, 0.0)), name, heavy(12.5), c.text);
                         if resp.clicked() {
                             match *name {
-                                "Agent AI" => self.go(Shelf::Lab),
                                 "Cloud" => self.go(Shelf::Cloud),
                                 n => self.start(Start::Tool(tool(n))),
                             }
@@ -683,7 +619,7 @@ impl App {
         let c = pal(ui.ctx());
         let all = ui.max_rect();
         ui.painter().hline(all.x_range(), all.top(), egui::Stroke::new(1.0, c.line));
-        let v = [(Shelf::Here, ic::SCISSORS, "Edit"), (Shelf::All, ic::FOLDERS, "Proyek"), (Shelf::Lab, ic::SPARKLE, "Lab AI"), (Shelf::Cloud, ic::CLOUD, "Cloud"), (Shelf::Me, ic::USER, "Saya")];
+        let v = [(Shelf::Here, ic::SCISSORS, "Edit"), (Shelf::All, ic::FOLDERS, "Proyek"), (Shelf::Cloud, ic::CLOUD, "Cloud"), (Shelf::Me, ic::USER, "Saya")];
         let one = all.width() / v.len() as f32;
         for (i, (s, icon, l)) in v.into_iter().enumerate() {
             let r = Rect::from_min_size(all.min + vec2(one * i as f32, 0.0), vec2(one, all.height()));

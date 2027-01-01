@@ -1,4 +1,4 @@
-package id.cucut.app;
+package id.hencut.app;
 
 import android.Manifest;
 import android.app.NativeActivity;
@@ -62,10 +62,10 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-/** Jendela Cucut. Tampilan dan mesin editornya ada di pustaka Rust; kelas ini hanya mengurus hal milik Android. */
+/** Jendela Hencut. Tampilan dan mesin editornya ada di pustaka Rust; kelas ini hanya mengurus hal milik Android. */
 public class Utama extends NativeActivity {
     static {
-        System.loadLibrary("cucut");
+        System.loadLibrary("hencut");
     }
 
     /** Kirim kabar ke Rust. */
@@ -119,7 +119,7 @@ public class Utama extends NativeActivity {
     static String minta(String perintah, String a, String b) {
         Utama u = kini;
         if (u == null) {
-            return "!Cucut sedang ditutup";
+            return "!Hencut sedang ditutup";
         }
         try {
             switch (perintah) {
@@ -143,7 +143,7 @@ public class Utama extends NativeActivity {
                     u.runOnUiThread(() -> u.papan.tampil(!a.isEmpty()));
                     return "";
                 case "salin":
-                    u.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Cucut", a));
+                    u.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Hencut", a));
                     return "";
                 case "penuh":
                     u.runOnUiThread(() -> u.penuh(!a.isEmpty(), !b.isEmpty()));
@@ -244,7 +244,7 @@ public class Utama extends NativeActivity {
                     }
                 }).start();
             } else {
-                kabar("gagal", "Pembaruan belum dipasang karena Cucut belum diizinkan memasang aplikasi.");
+                kabar("gagal", "Pembaruan belum dipasang karena Hencut belum diizinkan memasang aplikasi.");
             }
         }
         if (kode != PILIH) {
@@ -364,14 +364,14 @@ public class Utama extends NativeActivity {
     private String simpan(File f) throws Exception {
         String nama = f.getName(), ext = nama.substring(nama.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
         Uri di = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-        String folder = "Download/Cucut", mime = "application/octet-stream";
+        String folder = "Download/Hencut", mime = "application/octet-stream";
         if (ext.equals("mp4")) {
             di = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
-            folder = "Movies/Cucut";
+            folder = "Movies/Hencut";
             mime = "video/mp4";
         } else if (ext.equals("png")) {
             di = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-            folder = "Pictures/Cucut";
+            folder = "Pictures/Hencut";
             mime = "image/png";
         } else if (ext.equals("mov") || ext.equals("mkv") || ext.equals("webm")) {
             mime = ext.equals("mov") ? "video/quicktime" : ext.equals("mkv") ? "video/x-matroska" : "video/webm";
@@ -451,7 +451,7 @@ public class Utama extends NativeActivity {
             try {
                 startForegroundService(i);
             } catch (Exception e) {
-                // Tanpa layanan ini ekspor tetap berjalan selama Cucut terbuka.
+                // Tanpa layanan ini ekspor tetap berjalan selama Hencut terbuka.
             }
         } else {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -610,13 +610,13 @@ public class Utama extends NativeActivity {
     private static SecretKey kunci() throws Exception {
         KeyStore s = KeyStore.getInstance("AndroidKeyStore");
         s.load(null);
-        if (!s.containsAlias("cucut")) {
+        if (!s.containsAlias("hencut")) {
             KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
-            g.init(new KeyGenParameterSpec.Builder("cucut", KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+            g.init(new KeyGenParameterSpec.Builder("hencut", KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
             g.generateKey();
         }
-        return (SecretKey) s.getKey("cucut", null);
+        return (SecretKey) s.getKey("hencut", null);
     }
 
     private String kunciSimpan(String nama, String isi) throws Exception {
@@ -712,14 +712,14 @@ public class Utama extends NativeActivity {
         }
         PackageInstaller p = getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams s = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        // Hanya boleh menggantikan Cucut sendiri; Android juga menolak tanda tangan yang berbeda.
+        // Hanya boleh menggantikan Hencut sendiri; Android juga menolak tanda tangan yang berbeda.
         s.setAppPackageName(getPackageName());
         s.setSize(f.length());
-        // Setelah Cucut pernah memasang dirinya sendiri, Android tidak perlu bertanya lagi.
+        // Setelah Hencut pernah memasang dirinya sendiri, Android tidak perlu bertanya lagi.
         if (Build.VERSION.SDK_INT >= 31) s.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         int id = p.createSession(s);
         try (PackageInstaller.Session x = p.openSession(id)) {
-            try (InputStream in = new FileInputStream(f); OutputStream o = x.openWrite("cucut.apk", 0, f.length())) {
+            try (InputStream in = new FileInputStream(f); OutputStream o = x.openWrite("hencut.apk", 0, f.length())) {
                 salin(in, o);
                 x.fsync(o);
             }

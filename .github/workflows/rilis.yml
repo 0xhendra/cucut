@@ -1,9 +1,9 @@
 # Membuat APK Android dan installer Windows, lalu menerbitkannya di halaman Releases.
-name: Rilis Cucut
+name: Rilis
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, uji]
     paths-ignore: ["README.md"]
 permissions:
   contents: read
@@ -31,8 +31,8 @@ jobs:
           S="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat"
           yes | "$S" --licenses > /dev/null || true
           "$S" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
-          echo "CUCUT_SDK=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "CUCUT_JDK=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "HENCUT_SDK=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "HENCUT_JDK=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
       - name: Buat APK
         env:
           ANDROID_P12: ${{ secrets.ANDROID_P12 }}
@@ -49,8 +49,8 @@ jobs:
           python android/buat.py --tanpa-daftar
       - uses: actions/upload-artifact@v7
         with:
-          name: cucut-apk
-          path: dist/Cucut-*.apk
+          name: hencut-apk
+          path: dist/Hencut-*.apk
           compression-level: 0
           if-no-files-found: error
 
@@ -74,13 +74,14 @@ jobs:
       - run: python installer/buat.py vendor/nsis --tanpa-daftar
       - uses: actions/upload-artifact@v7
         with:
-          name: cucut-windows
-          path: dist/Cucut-Setup-*.exe
+          name: hencut-windows
+          path: dist/Hencut-Setup-*.exe
           compression-level: 0
           if-no-files-found: error
 
   terbit:
     needs: [apk, windows]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -93,9 +94,9 @@ jobs:
           merge-multiple: true
       - name: Terbitkan rilis
         run: |
-          mv hasil/Cucut-Setup-*.exe hasil/Cucut-Setup.exe
-          mv hasil/Cucut-*.apk hasil/Cucut.apk
-          gh release create "build-${{ github.run_number }}" hasil/Cucut.apk hasil/Cucut-Setup.exe \
+          mv hasil/Hencut-Setup-*.exe hasil/Hencut-Setup.exe
+          mv hasil/Hencut-*.apk hasil/Hencut.apk
+          gh release create "build-${{ github.run_number }}" hasil/Hencut.apk hasil/Hencut-Setup.exe \
             -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "Cucut build ${{ github.run_number }}" \
+            --title "Hencut build ${{ github.run_number }}" \
             --notes "Build otomatis, belum diuji menyeluruh. Turunan CanCut (GPL-3.0). Sumber FFmpeg: https://github.com/thumanggors/cancut/releases/tag/sumber-ffmpeg-n8.1.4-9.1"

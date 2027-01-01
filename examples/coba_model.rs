@@ -3,9 +3,9 @@
 fn main() -> anyhow::Result<()> {
     let a: Vec<String> = std::env::args().collect();
     let [_, from, to] = &a[..] else { anyhow::bail!("Pemakaian: coba_model gambar.png hasil.png") };
-    let f = cucut::media::load_image(std::path::Path::new(from), 2048)?;
+    let f = hencut::media::load_image(std::path::Path::new(from), 2048)?;
     let t = std::time::Instant::now();
-    let finder = cucut::wajah::Finder::new(f.w, f.h)?;
+    let finder = hencut::wajah::Finder::new(f.w, f.h)?;
     println!("menyiapkan {} ms", t.elapsed().as_millis());
     let t = std::time::Instant::now();
     let v = finder.picture(&f)?;

@@ -1,4 +1,4 @@
-//! Akun Google dan rak "Cloud" di beranda. Cucut di HP dan komputer tidak saling terhubung;
+//! Akun Google dan rak "Cloud" di beranda. Hencut di HP dan komputer tidak saling terhubung;
 //! yang mempertemukan proyeknya hanya akun yang sama.
 use super::theme::{bold, fit, modal, pal, wide};
 use super::home::{Card, ago, card};
@@ -21,7 +21,6 @@ pub(crate) enum Shelf {
     Here,
     /// Semua proyek (HP).
     All,
-    Lab,
     Cloud,
     Trash,
     /// Halaman akun di HP.
@@ -250,7 +249,7 @@ impl App {
                     })
                     .inner;
             }
-            ui.heading("Masuk ke Cucut");
+            ui.heading("Masuk ke Hencut");
             ui.label(RichText::new("Pakai akun Google yang sama di HP dan komputer untuk membuka proyek dari cloud. Mengedit tetap bisa tanpa masuk.").color(c.dim));
             ui.add_space(6.0);
             if !self.awan.account.ready() {
@@ -260,13 +259,13 @@ impl App {
             } else if self.awan.login.is_some() {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(if self.awan.account.by_code { "Meminta kode…" } else { "Selesaikan login di browser. Cucut menunggu di sini." });
+                    ui.label(if self.awan.account.by_code { "Meminta kode…" } else { "Selesaikan login di browser. Hencut menunggu di sini." });
                 });
             } else {
                 if wide(ui, true, "Lanjutkan dengan Google") {
                     self.login();
                 }
-                ui.label(RichText::new("Cucut hanya bisa melihat nama, email, dan foldernya sendiri di Google Drive Anda.").color(c.dim).small());
+                ui.label(RichText::new("Hencut hanya bisa melihat nama, email, dan foldernya sendiri di Google Drive Anda.").color(c.dim).small());
                 if self.awan.account.own_client() && ui.button("Ganti file JSON…").clicked() {
                     self.ask(Want::Client);
                 }
@@ -306,14 +305,14 @@ impl App {
         }
         ui.horizontal(|ui| {
             ui.spinner();
-            ui.label(RichText::new("Setelah diizinkan, kembali ke Cucut.").color(c.dim));
+            ui.label(RichText::new("Setelah diizinkan, kembali ke Hencut.").color(c.dim));
         });
     }
-    /// Pengenal Google belum ada: langkah untuk pemilik Cucut.
+    /// Pengenal Google belum ada: langkah untuk pemilik Hencut.
     fn setup(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
         ui.label(bold("Login Google belum diaktifkan"));
-        ui.label(RichText::new("Pemilik Cucut mendaftarkannya sekali di Google Cloud:").color(c.dim));
+        ui.label(RichText::new("Pemilik Hencut mendaftarkannya sekali di Google Cloud:").color(c.dim));
         for t in [
             "1. Buat proyek, lalu aktifkan Google Drive API.".to_string(),
             "2. Di Google Auth Platform isi nama aplikasi, lalu tekan Publish app.".into(),

@@ -1,5 +1,5 @@
 //! Pekerjaan latar yang hasilnya menjadi perubahan di timeline: olah klip, bingkai otomatis,
-//! suara buatan, terjemahan, adegan, rekaman, dan simpan gambar.
+//! suara buatan, adegan, rekaman, dan simpan gambar.
 use super::theme::{bold, modal, pal};
 use super::{App, Msg};
 use crate::commands::{ClipPatch, Command, TextPatch};
@@ -28,7 +28,7 @@ impl Default for Speech {
 }
 
 impl App {
-    /// Folder untuk file yang dibuat Cucut dan dipakai proyek.
+    /// Folder untuk file yang dibuat Hencut dan dipakai proyek.
     pub(super) fn made_dir(&self) -> PathBuf {
         self.data.join("turunan")
     }
@@ -161,7 +161,7 @@ impl App {
             ui.add(egui::Slider::new(&mut self.speech.rate, 0.5..=2.0).fixed_decimals(2).suffix("x"));
         });
         if !v.iter().any(|x| x.language.starts_with("id")) {
-            ui.label(egui::RichText::new(if crate::sistem::PONSEL { "Suara Indonesia belum ada di HP ini. Tambahkan lewat Setelan HP, Text-to-speech, lalu buka ulang Cucut." } else { "Suara Indonesia belum ada di Windows ini. Tambahkan lewat Setelan Windows, Waktu & bahasa, Ucapan, lalu buka ulang Cucut." }).color(c.dim).small());
+            ui.label(egui::RichText::new(if crate::sistem::PONSEL { "Suara Indonesia belum ada di HP ini. Tambahkan lewat Setelan HP, Text-to-speech, lalu buka ulang Hencut." } else { "Suara Indonesia belum ada di Windows ini. Tambahkan lewat Setelan Windows, Waktu & bahasa, Ucapan, lalu buka ulang Hencut." }).color(c.dim).small());
         }
         true
     }
@@ -235,61 +235,13 @@ impl App {
         }
     }
 
-    // ---------- Terjemahan ----------
+    // ---------- Subtitle ----------
 
     pub(crate) fn subtitles(&self) -> Vec<(u64, Ticks, Ticks, String)> {
         let mut v: Vec<_> = self.p.clips().filter_map(|c| c.text().filter(|t| t.subtitle).map(|t| (c.id, c.start, c.end(), t.text.clone()))).collect();
         v.sort_by_key(|x| x.1);
         v
     }
-    pub(crate) fn translate_dialog(&mut self, ctx: &egui::Context) {
-        if !self.ask_translate {
-            return;
-        }
-        let cl = self.client();
-        let subs = self.subtitles();
-        modal(ctx, "izin-terjemah").show(ctx, |ui| {
-            super::theme::fit(ui, 420.0);
-            ui.heading("Izinkan pengiriman?");
-            ui.label(format!("Teks dari {} baris subtitle dikirim ke {} untuk diterjemahkan ke bahasa {}.", subs.len(), cl.receiver(), self.translate_to));
-            ui.label("Video, suara, dan nama file tidak ikut dikirim.");
-            ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                let c = pal(ui.ctx());
-                if ui.add(egui::Button::new(bold("Izinkan dan terjemahkan").color(c.on_accent)).fill(c.accent)).clicked() {
-                    self.ask_translate = false;
-                    let (to, two) = (self.translate_to.clone(), self.translate_two);
-                    // Untuk dua bahasa, hanya baris pertama yang diterjemahkan ulang.
-                    let ids: Vec<(u64, String)> = subs.iter().map(|s| (s.0, if two { s.3.lines().next().unwrap_or("").to_string() } else { s.3.clone() })).collect();
-                    self.background(
-                        format!("Menerjemahkan ke {to}"),
-                        move |_, j| {
-                            let lines: Vec<String> = ids.iter().map(|x| x.1.clone()).collect();
-                            let v = crate::translate::translate(&cl, &lines, &to, &j.cancel, &|p| j.set(p))?;
-                            Ok(ids.into_iter().zip(v).map(|((id, old), new)| (id, if two { format!("{old}\n{new}") } else { new })).collect())
-                        },
-                        Msg::Translated,
-                    );
-                }
-                if ui.button("Batal").clicked() {
-                    self.ask_translate = false;
-                }
-            });
-        });
-    }
-    pub(crate) fn translated(&mut self, r: Result<Vec<(u64, String)>, String>) {
-        match r {
-            Ok(v) => {
-                let commands: Vec<Command> = v.into_iter().filter(|(id, _)| self.p.clip(*id).is_some()).map(|(clip, t)| Command::SetText { clip, set: TextPatch { text: Some(t), ..Default::default() } }).collect();
-                let n = commands.len();
-                if n > 0 && self.run(Command::Batch { label: "Terjemahkan subtitle".into(), commands, atomic: true }).is_some() {
-                    self.say(format!("{n} baris diterjemahkan"));
-                }
-            }
-            Err(e) => self.fail(e),
-        }
-    }
-
     // ---------- Adegan ----------
 
     pub(crate) fn split_scenes(&mut self, clip: u64) {

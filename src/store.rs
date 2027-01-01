@@ -10,13 +10,13 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub fn data_dir() -> PathBuf {
-    if let Ok(d) = std::env::var("CUCUT_DATA") {
+    if let Ok(d) = std::env::var("HENCUT_DATA") {
         return d.into();
     }
     crate::sistem::data_dir()
 }
 pub fn cache_dir() -> PathBuf {
-    if let Ok(d) = std::env::var("CUCUT_DATA") {
+    if let Ok(d) = std::env::var("HENCUT_DATA") {
         return Path::new(&d).join("cache");
     }
     crate::sistem::cache_dir()
@@ -41,7 +41,7 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> Result<()> {
 
 pub fn load_file(p: &Path) -> Result<Project> {
     let b = std::fs::read(p).with_context(|| format!("Tidak bisa membuka {}", p.display()))?;
-    serde_json::from_slice(&b).context("File proyek rusak atau bukan proyek Cucut")
+    serde_json::from_slice(&b).context("File proyek rusak atau bukan proyek Hencut")
 }
 
 #[derive(Clone, Debug)]
@@ -58,8 +58,6 @@ pub struct Entry {
 pub struct Settings {
     /// "system", "dark", atau "light"
     pub theme: String,
-    pub provider: String,
-    pub models: BTreeMap<String, String>,
     pub local_url: String,
     pub export_dir: String,
     pub whisper_model: String,
@@ -83,8 +81,6 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             theme: if crate::sistem::PONSEL { "light" } else { "dark" }.into(),
-            provider: if crate::sistem::PONSEL { "openrouter" } else { "claude_cli" }.into(),
-            models: BTreeMap::new(),
             local_url: "http://localhost:11434/v1".into(),
             export_dir: String::new(),
             whisper_model: "base".into(),
@@ -244,7 +240,7 @@ impl Store {
         Ok(p.id)
     }
 
-    /// Tandai proyek sebagai sedang dibuka. File ini terkunci selama Cucut hidup.
+    /// Tandai proyek sebagai sedang dibuka. File ini terkunci selama Hencut hidup.
     pub fn begin_session(&mut self, project: &str) -> Result<()> {
         self.end_session();
         let p = self.dir.join("sessions").join(format!("{}.lock", new_id()));
@@ -269,7 +265,7 @@ impl Store {
             if self.session.as_ref().is_some_and(|s| s.0 == p) {
                 continue;
             }
-            // Masih terkunci berarti Cucut lain sedang berjalan.
+            // Masih terkunci berarti Hencut lain sedang berjalan.
             let Ok(f) = File::options().read(true).write(true).open(&p) else { continue };
             if f.try_lock().is_err() {
                 continue;

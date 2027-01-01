@@ -18,7 +18,7 @@ pub fn ffmpeg_dir() -> Option<PathBuf> {
     static DIR: OnceLock<Option<PathBuf>> = OnceLock::new();
     DIR.get_or_init(|| {
         let mut c = vec![];
-        if let Ok(p) = std::env::var("CUCUT_FFMPEG") {
+        if let Ok(p) = std::env::var("HENCUT_FFMPEG") {
             c.push(PathBuf::from(p));
         }
         if let Some(d) = sistem::home() {
@@ -33,7 +33,7 @@ pub fn ffmpeg_dir() -> Option<PathBuf> {
 
 /// Perintah FFmpeg/FFprobe tanpa jendela konsol.
 pub fn tool(name: &str) -> Result<Command> {
-    let dir = ffmpeg_dir().ok_or_else(|| anyhow!("FFmpeg tidak ditemukan. Pasang ulang Cucut."))?;
+    let dir = ffmpeg_dir().ok_or_else(|| anyhow!("FFmpeg tidak ditemukan. Pasang ulang Hencut."))?;
     let mut c = Command::new(dir.join(program_file(name)));
     sistem::quiet(&mut c);
     c.stdin(Stdio::null());

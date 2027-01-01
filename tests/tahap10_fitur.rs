@@ -1,10 +1,10 @@
 //! Rasio, gabung klip, layar terbagi, ekspor terpisah, konverter, subtitle dari file, dan pustaka suara.
 mod common;
-use cucut::commands::*;
-use cucut::export::{Codec, Progress, Renderer, Settings, ensure_effects, recommended_kbps, run, run_audio};
-use cucut::media::{Library, probe};
-use cucut::model::*;
-use cucut::{musik, sound, takarir, ubah};
+use hencut::commands::*;
+use hencut::export::{Codec, Progress, Renderer, Settings, ensure_effects, recommended_kbps, run, run_audio};
+use hencut::media::{Library, probe};
+use hencut::model::*;
+use hencut::{musik, sound, takarir, ubah};
 use common::*;
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -22,7 +22,7 @@ fn differs(a: &[u8], b: &[u8]) -> f64 {
     a.iter().zip(b).map(|(a, b)| a.abs_diff(*b) as u64).sum::<u64>() as f64 / a.len() as f64
 }
 fn mixed(e: &Editor, l: &Arc<Library>, s: usize) -> Vec<[f32; 2]> {
-    let m: Arc<cucut::audio::Mixer> = Default::default();
+    let m: Arc<hencut::audio::Mixer> = Default::default();
     let mut o = vec![[0f32; 2]; s * 48_000];
     m.build(e.project(), l, true).unwrap().fill(0, &mut o);
     o
@@ -327,7 +327,7 @@ fn mode_proxy_bisa_dimatikan() {
     let l = lib("fitur-proxy");
     let m = probe(&sync_clip(1920, 1080, 30, 2)).unwrap();
     for (light, want) in [(true, 960), (false, 1920), (true, 960)] {
-        cucut::media::set_proxy(light);
+        hencut::media::set_proxy(light);
         l.reload();
         let a = l.asset(&m);
         l.wait_ready(&a, &Default::default()).unwrap();
@@ -342,11 +342,11 @@ fn mode_proxy_bisa_dimatikan() {
 fn pustaka_daring_nyata() {
     let d = dir("daring");
     for music in [true, false] {
-        let (v, n) = cucut::pustaka::search(if music { "guitar" } else { "rain" }, music, 1).unwrap();
+        let (v, n) = hencut::pustaka::search(if music { "guitar" } else { "rain" }, music, 1).unwrap();
         println!("{} hasil dari {n}", v.len());
         assert!(v.len() > 3);
-        let m = v.iter().take(4).find_map(|h| cucut::pustaka::fetch(h, &d, &Default::default(), &|_| ()).inspect_err(|e| println!("{e:#}")).ok()).unwrap();
-        println!("{} {:.1} dtk {:?}", m.name, secs(m.duration), cucut::pustaka::rights(&m, &[]));
+        let m = v.iter().take(4).find_map(|h| hencut::pustaka::fetch(h, &d, &Default::default(), &|_| ()).inspect_err(|e| println!("{e:#}")).ok()).unwrap();
+        println!("{} {:.1} dtk {:?}", m.name, secs(m.duration), hencut::pustaka::rights(&m, &[]));
         assert!(m.has_audio);
     }
 }

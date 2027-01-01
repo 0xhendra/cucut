@@ -1,58 +1,55 @@
 #![windows_subsystem = "windows"]
-//! Cucut. Tanpa argumen: membuka editor. Dengan argumen: beberapa perintah baris perintah.
-use cucut::export::{Codec, Engine, Progress, Settings, recommended_kbps};
-use cucut::{media, store};
+//! Hencut. Tanpa argumen: membuka editor. Dengan argumen: beberapa perintah baris perintah.
+use hencut::export::{Codec, Engine, Progress, Settings, recommended_kbps};
+use hencut::{media, store};
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::Ordering::Relaxed;
 
-const HELP: &str = "Cucut - editor video
+const HELP: &str = "Hencut - editor video
 
 Pemakaian:
-  cucut [FILE...]                    buka editor, impor FILE bila ada
-  cucut info FILE                    tampilkan info media (JSON)
-  cucut encoder                      daftar encoder yang berfungsi di komputer ini
-  cucut ekspor PROYEK HASIL.mp4 [opsi]
+  hencut [FILE...]                    buka editor, impor FILE bila ada
+  hencut info FILE                    tampilkan info media (JSON)
+  hencut encoder                      daftar encoder yang berfungsi di komputer ini
+  hencut ekspor PROYEK HASIL.mp4 [opsi]
       --ukuran 720|1080|1440|2160     sisi pendek (bawaan 1080)
       --fps 24|30|60                  (bawaan: fps proyek)
       --hevc                          pakai HEVC, bukan H.264
       --bitrate KBPS                  (bawaan: sesuai ukuran)
       --mesin nvenc|amf|cpu           (bawaan: otomatis)
-  cucut hapus-kunci                  hapus semua API key dan login Google Cucut dari komputer ini
-  cucut --help | --version
+  hencut hapus-kunci                  hapus login Google Hencut dari komputer ini
+  hencut --help | --version
 ";
 
 fn cli(a: &[String]) -> anyhow::Result<()> {
     let val = |k: &str| a.iter().position(|x| x == k).and_then(|i| a.get(i + 1)).cloned();
     match a[0].as_str() {
         "--help" | "-h" => print!("{HELP}"),
-        "--version" | "-V" => println!("cucut {}", env!("CARGO_PKG_VERSION")),
+        "--version" | "-V" => println!("hencut {}", env!("CARGO_PKG_VERSION")),
         "info" => {
             let f = a.get(1).ok_or_else(|| anyhow::anyhow!("Sebutkan nama file"))?;
             println!("{}", serde_json::to_string_pretty(&media::probe(f.as_ref())?)?);
         }
         "encoder" => {
             for c in [Codec::H264, Codec::Hevc] {
-                let v: Vec<_> = cucut::export::engines(c).into_iter().map(Engine::label).collect();
+                let v: Vec<_> = hencut::export::engines(c).into_iter().map(Engine::label).collect();
                 println!("{c:?}: {}", v.join(", "));
             }
         }
         "hapus-kunci" => {
-            for p in cucut::llm::Provider::ALL {
-                cucut::secrets::delete(p.id())?;
-            }
-            cucut::akun::Account::new().forget()?;
-            println!("Semua API key dan login Google Cucut dihapus dari Windows Credential Manager");
+            hencut::akun::Account::new().forget()?;
+            println!("Login Google Hencut dihapus dari Windows Credential Manager");
         }
         "ekspor" => {
             let (Some(p), Some(o)) = (a.get(1), a.get(2)) else { anyhow::bail!("Sebutkan file proyek dan file hasil") };
             let p = store::load_file(p.as_ref())?;
             let num = |k: &str, d: u32| val(k).map_or(Ok(d), |v| v.parse().map_err(|_| anyhow::anyhow!("Nilai {k} tidak valid: {v}")));
             let short = num("--ukuran", 1080)?;
-            anyhow::ensure!(cucut::export::SIZES.iter().any(|s| s.0 == short), "Ukuran harus 480, 720, 1080, 1440, 2160, atau 4320");
+            anyhow::ensure!(hencut::export::SIZES.iter().any(|s| s.0 == short), "Ukuran harus 480, 720, 1080, 1440, 2160, atau 4320");
             let fps = num("--fps", p.fps)?;
-            anyhow::ensure!(cucut::model::FPS.contains(&fps), "FPS harus 24, 25, 30, 50, atau 60");
+            anyhow::ensure!(hencut::model::FPS.contains(&fps), "FPS harus 24, 25, 30, 50, atau 60");
             let codec = if a.iter().any(|x| x == "--hevc") { Codec::Hevc } else { Codec::H264 };
             let engine = match val("--mesin").as_deref() {
                 None => None,
@@ -76,7 +73,7 @@ fn cli(a: &[String]) -> anyhow::Result<()> {
                     }
                 }
             });
-            let r = cucut::export::run(&p, &lib, &s, &pr)?;
+            let r = hencut::export::run(&p, &lib, &s, &pr)?;
             println!("Selesai: {} ({}x{}, {} frame, {}, {:.1} detik)", r.path.display(), r.size.0, r.size.1, r.frames, r.engine.label(), r.seconds);
             for n in r.notes {
                 eprintln!("{n}");
@@ -87,17 +84,17 @@ fn cli(a: &[String]) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Tampilkan galat yang menghentikan Cucut, beserta tempat lognya.
+/// Tampilkan galat yang menghentikan Hencut, beserta tempat lognya.
 fn stopped(text: &str) -> ExitCode {
-    let text = format!("{text}\n\nLog: {}\nLog ini hanya ada di komputer ini.", cucut::catatan::berkas(&store::data_dir()).display());
+    let text = format!("{text}\n\nLog: {}\nLog ini hanya ada di komputer ini.", hencut::catatan::berkas(&store::data_dir()).display());
     #[cfg(windows)]
-    rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title("Cucut").set_description(&text).show();
+    rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title("Hencut").set_description(&text).show();
     eprintln!("Galat: {text}");
     ExitCode::FAILURE
 }
 
 fn main() -> ExitCode {
-    cucut::catatan::pasang(&store::data_dir());
+    hencut::catatan::pasang(&store::data_dir());
     let a: Vec<String> = std::env::args().skip(1).collect();
     let is_cli = a.first().is_some_and(|x| ["--help", "-h", "--version", "-V", "info", "encoder", "ekspor", "hapus-kunci"].contains(&x.as_str()));
     if is_cli {
@@ -118,16 +115,16 @@ fn main() -> ExitCode {
         eprintln!("Opsi tidak dikenal: {x}\n\n{HELP}");
         return ExitCode::from(2);
     }
-    let o = cucut::ui::Options { open: a.into_iter().map(PathBuf::from).collect(), ..Default::default() };
-    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cucut::ui::launch(o))) {
+    let o = hencut::ui::Options { open: a.into_iter().map(PathBuf::from).collect(), ..Default::default() };
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| hencut::ui::launch(o))) {
         Ok(Ok(())) => ExitCode::SUCCESS,
         Ok(Err(e)) => {
-            // Galat dari persiapan Cucut sendiri bisa menyebut nama file proyek; galat lainnya soal jendela dan kartu grafis.
+            // Galat dari persiapan Hencut sendiri bisa menyebut nama file proyek; galat lainnya soal jendela dan kartu grafis.
             let why = if matches!(e, eframe::Error::AppCreation(_)) { "persiapan gagal, rincian tidak dicatat".into() } else { e.to_string() };
-            cucut::catatan::catat(&format!("tidak bisa dibuka: {why}"));
-            stopped(&format!("Cucut tidak bisa dibuka.\n{e}\n\nCoba mulai ulang komputer dan perbarui driver kartu grafis."))
+            hencut::catatan::catat(&format!("tidak bisa dibuka: {why}"));
+            stopped(&format!("Hencut tidak bisa dibuka.\n{e}\n\nCoba mulai ulang komputer dan perbarui driver kartu grafis."))
         }
         // Rinciannya sudah dicatat saat panik terjadi.
-        Err(_) => stopped("Cucut berhenti mendadak karena galat di dalam program.\n\nProyek disimpan otomatis. Buka Cucut lagi untuk melanjutkan."),
+        Err(_) => stopped("Hencut berhenti mendadak karena galat di dalam program.\n\nProyek disimpan otomatis. Buka Hencut lagi untuk melanjutkan."),
     }
 }

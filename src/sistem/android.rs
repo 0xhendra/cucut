@@ -16,7 +16,7 @@ use winit::platform::android::activity::AndroidApp;
 
 pub const NAMA: &str = "Android";
 pub const PERANGKAT: &str = "HP";
-pub const IZIN_MIK: &str = "Periksa izin mikrofon Cucut di Setelan HP.";
+pub const IZIN_MIK: &str = "Periksa izin mikrofon Hencut di Setelan HP.";
 
 // ---------- Jembatan ke Java ----------
 
@@ -25,7 +25,7 @@ static KABAR: Mutex<Vec<(String, String)>> = Mutex::new(vec![]);
 static LAYAR: Mutex<Option<egui::Context>> = Mutex::new(None);
 
 const _: jni::NativeMethod = native_method! {
-    java_type = "id.cucut.app.Utama",
+    java_type = "id.hencut.app.Utama",
     static extern fn kabar(jenis: JString, isi: JString),
     fn = kabar,
 };
@@ -58,7 +58,7 @@ pub fn start(app: &AndroidApp) -> Result<()> {
     unsafe { libc::signal(libc::SIGPIPE, libc::SIG_IGN) };
     let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr().cast()) };
     vm.attach_current_thread(|env| -> Result<(), jni::errors::Error> {
-        let k = env.load_class(jni_str!("id.cucut.app.Utama"))?;
+        let k = env.load_class(jni_str!("id.hencut.app.Utama"))?;
         let _ = KELAS.set(env.new_global_ref(k)?);
         Ok(())
     })?;
@@ -95,7 +95,7 @@ fn paths() -> &'static [PathBuf; 2] {
     static P: OnceLock<[PathBuf; 2]> = OnceLock::new();
     P.get_or_init(|| {
         // Tes mesin dijalankan dari adb tanpa aplikasinya.
-        if let (Ok(d), Ok(f)) = (std::env::var("CUCUT_DATA"), std::env::var("CUCUT_FFMPEG")) {
+        if let (Ok(d), Ok(f)) = (std::env::var("HENCUT_DATA"), std::env::var("HENCUT_FFMPEG")) {
             return [d.into(), f.into()];
         }
         let s = minta("tempat", "", "").unwrap_or_default();
@@ -168,7 +168,7 @@ pub fn ui_fonts() -> [Option<(Vec<u8>, f32)>; 2] {
 }
 pub fn load_fonts(db: &mut cosmic_text::fontdb::Database) {
     db.load_fonts_dir("/system/fonts");
-    // Emoji bawaan Android 13 ke atas memakai COLRv1 yang belum bisa digambar, jadi Cucut membawa sendiri.
+    // Emoji bawaan Android 13 ke atas memakai COLRv1 yang belum bisa digambar, jadi Hencut membawa sendiri.
     static EMOJI: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/vendor/android/NotoColorEmoji.ttf"));
     let old: Vec<_> = db.faces().filter(|f| f.families.iter().any(|n| n.0.contains("Emoji"))).map(|f| f.id).collect();
     old.into_iter().for_each(|id| db.remove_face(id));
@@ -305,7 +305,7 @@ impl Keyboard {
             let _ = minta("papan", if want { "1" } else { "" }, "");
             self.shown = want;
         }
-        // Teks yang disalin dari Cucut masuk ke papan klip HP.
+        // Teks yang disalin dari Hencut masuk ke papan klip HP.
         for c in ctx.output(|o| o.commands.clone()) {
             if let egui::OutputCommand::CopyText(t) = c {
                 let _ = minta("salin", &t, "");
@@ -368,16 +368,16 @@ fn android_main(app: AndroidApp) {
         let mut native = eframe::NativeOptions { android_app: Some(app), ..Default::default() };
         crate::compositor::fit_window(&mut native);
         let o = crate::ui::Options::default();
-        eframe::run_native("Cucut", native, Box::new(|cc| Ok(Box::new(crate::ui::App::new(cc, o)?)))).map_err(|e| anyhow::anyhow!("{e}"))
+        eframe::run_native("Hencut", native, Box::new(|cc| Ok(Box::new(crate::ui::App::new(cc, o)?)))).map_err(|e| anyhow::anyhow!("{e}"))
     });
     if let Err(e) = r {
         log(&format!("{e:#}"));
-        let _ = minta("gagal", &format!("Cucut tidak bisa dibuka.\n{e:#}"), "");
+        let _ = minta("gagal", &format!("Hencut tidak bisa dibuka.\n{e:#}"), "");
     }
 }
 pub fn log(s: &str) {
     if let Ok(s) = std::ffi::CString::new(s.replace('\0', " ")) {
-        unsafe { __android_log_write(5, c"Cucut".as_ptr(), s.as_ptr()) };
+        unsafe { __android_log_write(5, c"Hencut".as_ptr(), s.as_ptr()) };
     }
 }
 #[link(name = "log")]

@@ -18,14 +18,14 @@ for target in ("x86_64-pc-windows-msvc", "aarch64-linux-android"):
         for d in nodes[i]["deps"]:
             if any(k["kind"] is None for k in d["dep_kinds"]):
                 todo.append(d["pkg"])
-    semua |= {p["id"]: p for p in meta["packages"] if p["id"] in seen and p["name"] != "cucut"}
+    semua |= {p["id"]: p for p in meta["packages"] if p["id"] in seen and p["name"] != "hencut"}
 pk = sorted(semua.values(), key=lambda p: (p["name"], p["version"]))
 hp = json.loads((root / "vendor/android/paket.json").read_text(encoding="utf8"))["aarch64"]
-out = ["Cucut memakai komponen berikut. Teks lisensi lengkapnya ada di berkas LISENSI-LENGKAP.txt di folder program.", ""]
+out = ["Hencut memakai komponen berikut. Teks lisensi lengkapnya ada di berkas LISENSI-LENGKAP.txt di folder program.", ""]
 out += ["PROGRAM DAN MODEL TERPISAH", ""]
 out += [
     "Windows: FFmpeg n8.1.4 (aa9f7a5289), build GPL dari BtbN/FFmpeg-Builds - GPL-3.0-or-later",
-    "  Dijalankan sebagai program terpisah, tidak digabung ke dalam Cucut. Memuat x264 (GPL-2.0-or-later), x265 (GPL-2.0-or-later), dan pustaka lain yang tercantum di keluaran 'ffmpeg -version'.",
+    "  Dijalankan sebagai program terpisah, tidak digabung ke dalam Hencut. Memuat x264 (GPL-2.0-or-later), x265 (GPL-2.0-or-later), dan pustaka lain yang tercantum di keluaran 'ffmpeg -version'.",
     "  Kode sumber: https://github.com/FFmpeg/FFmpeg/tree/aa9f7a5289 dan resep build https://github.com/BtbN/FFmpeg-Builds",
     "  Siapa pun yang membagikan installer ini juga wajib menyediakan kode sumber FFmpeg versi tersebut.",
     f"Android: FFmpeg {hp['ffmpeg']['Version']} dan pustakanya, build GPL dari paket Termux - GPL-3.0-or-later",

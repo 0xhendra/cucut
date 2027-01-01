@@ -1,4 +1,4 @@
-package id.cucut.app;
+package id.hencut.app;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
