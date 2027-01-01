@@ -9,7 +9,7 @@ use crate::tools::SPEECH_MODELS;
 use eframe::egui::{self, Align2, Color32, FontId, Rect, RichText, Sense, Stroke, StrokeKind, pos2, vec2};
 use egui_phosphor::regular as ic;
 
-pub(super) const TABS: [(Tab, &str, &str); 10] = [
+pub(super) const TABS: [(Tab, &str, &str); 9] = [
     (Tab::Media, ic::FILM_STRIP, "Media"),
     (Tab::Audio, ic::MUSIC_NOTES, "Audio"),
     (Tab::Text, ic::TEXT_T, "Teks"),

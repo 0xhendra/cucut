@@ -133,13 +133,11 @@ pub(crate) enum Msg {
     Media(u64, Result<Media, String>),
     Relink(u64, Result<Media, String>),
     Tracked(u64, Goal, Result<Vec<TrackSample>, String>),
-    Prices,
     Derived { clip: u64, kind: crate::derive::Kind, origin: jobs::Origin, r: Result<Media, String> },
     Frozen { clip: u64, at: Ticks, r: Result<Media, String> },
     Reframed { clip: u64, origin: jobs::Origin, r: Result<Vec<(Ticks, f32, f32)>, String> },
     Spoken(Result<Vec<(Ticks, Media)>, String>),
     Still(Result<(), String>),
-    Login(bool),
     /// Versi baru ditemukan dan sedang diunduh.
     Updating(String),
     /// Kode login Google untuk diketik pengguna.
